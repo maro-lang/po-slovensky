@@ -21,7 +21,7 @@
   // ===== Configuration =====
 
   // Shown in Settings. Keep it equal to CACHE_VERSION in sw.js.
-  const APP_VERSION = "0.7.0";
+  const APP_VERSION = "0.8.0";
 
   // ===== State =====
 

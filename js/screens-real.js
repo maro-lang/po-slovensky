@@ -12,7 +12,7 @@
  * start hidden, so the learner tries to understand first.
  *
  * Depends on: data/real-life.js (AppData.realLife), screens-lessons.js
- * (AppLessonQuestions), quiz.js (AppQuiz), speech.js, progress.js, ui.js,
+ * (AppLessonQuestions), quiz.js (AppQuiz), speech.js, progress.js, exercise-marks.js, ui.js,
  * i18n.js and screens.js (AppScreens.parts).
  */
 
@@ -35,6 +35,12 @@
     const parts = AppScreens.parts;
     const data = context.getData();
 
+    /** " · 3/6 entendidos" after the subtitle, or nothing while no exercise is marked. */
+    function subtitleCount(sectionKey) {
+      const text = AppMarks.shortCount(data, sectionKey);
+      return text ? " · " + text : "";
+    }
+
     const rows = AppData.realLife.SITUATIONS.map(function (situation, index) {
       const done = AppProgress.isCompleted(data, "real:" + situation.id);
       return el("li", {}, [
@@ -42,7 +48,7 @@
           el("span", { className: "chip" + (done ? " chip--done" : "") }, [String(index + 1)]),
           el("span", { className: "list-row__text" }, [
             el("span", { className: "list-row__title" }, [situation.title.sk]),
-            el("span", { className: "list-row__subtitle" }, [situation.title[lang()]])
+            el("span", { className: "list-row__subtitle" }, [situation.title[lang()] + subtitleCount("real:" + situation.id)])
           ]),
           el("span", { className: "list-row__chevron" }, [icon("chevronRight")])
         ])
@@ -119,6 +125,7 @@
         parts.sectionLabel(t("real.words")),
         el("ul", { className: "card list" }, wordRows),
         el("button", { className: "btn btn--block", onClick: function () { context.navigate("module/real/" + situation.id + "/practice"); } }, [icon("play"), t("lessons.practice")]),
+        AppMarks.countLine(context.getData(), "real:" + situation.id),
         AppProgress.completeButton(context, "real:" + situation.id)
       ]),
       parts.buildBottomNav("home", context)
@@ -137,7 +144,8 @@
         title: situation.title.sk,
         backRoute: "module/real/" + situation.id,
         resultKey: "real-" + situation.id,
-        questions: AppLessonQuestions(situation)
+        sectionKey: "real:" + situation.id,
+        questions: AppLessonQuestions(situation, "real:" + situation.id)
       });
     } else {
       situationPage(container, context, situation);

@@ -48,6 +48,7 @@
         customDecks: [], // the learner's own decks: [{ id, name, icon, cards: [...] }]
         friendsSync: { pending: false }, // true when the friends' table needs an upload
         completed: {}, // sections marked as completed: { "lesson:a1-1": "2026-11-23" }
+        understood: {}, // exercises swiped as understood: { "lesson:a1-1#3": "2026-11-30" } (exercise-marks.js)
         studySeconds: {}, // seconds with the app open per day: { "2026-11-23": 1520 }
         exams: {}, // mock exam results: { "a2-1": { reading: { percent, date }, …, writingTexts: [] } }
         lastExam: null // { testId, percent, partsDone, date }: shown to friends

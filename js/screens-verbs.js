@@ -12,7 +12,7 @@
  * data/verbs.js, so every practice round is a little different.
  *
  * Depends on: data/verbs.js (AppData.verbs), ui.js, i18n.js, speech.js,
- * screens.js (AppScreens.parts) and quiz.js (AppQuiz).
+ * screens.js (AppScreens.parts), quiz.js (AppQuiz) and exercise-marks.js (AppMarks).
  */
 
 (function () {
@@ -141,9 +141,14 @@
   const DRILLS = { present: presentDrill, past: pastDrill };
 
   /** Turns a written exercise of data/verbs.js into a quiz question. */
-  function questionFromExercise(exercise) {
+  /**
+   * A written exercise as a quiz question. `topicId` and `index` give it the
+   * key of its "understood" mark ("verbs:<topic>#<n>", see exercise-marks.js).
+   */
+  function questionFromExercise(exercise, topicId, index) {
     const hint = exercise.hint ? " " + exercise.hint[lang()] : "";
     return {
+      markKey: AppMarks.exerciseKey("verbs:" + topicId, index),
       prompt: t("verbs.complete") + hint,
       skText: exercise.sk,
       options: exercise.options,
@@ -155,7 +160,7 @@
 
   /** All questions of a topic: its written exercises plus generated ones. */
   function topicQuestions(topic) {
-    const questions = topic.exercises.map(questionFromExercise);
+    const questions = topic.exercises.map(function (exercise, index) { return questionFromExercise(exercise, topic.id, index); });
     const drill = DRILLS[topic.drill];
     for (let i = 0; drill && i < DRILLS_PER_TOPIC; i++) questions.push(drill());
     return questions;
@@ -164,8 +169,13 @@
   /** A random mix from every topic, plus a few drills. */
   function mixedQuestions() {
     const written = [];
-    data().TOPICS.forEach(function (topic) { topic.exercises.forEach(function (x) { written.push(x); }); });
-    const questions = AppQuiz.shuffled(written).slice(0, MIX_SIZE - 4).map(questionFromExercise);
+    // Remember each exercise's topic and number, for its "understood" mark.
+    data().TOPICS.forEach(function (topic) {
+      topic.exercises.forEach(function (exercise, index) { written.push({ exercise: exercise, topicId: topic.id, index: index }); });
+    });
+    const questions = AppQuiz.shuffled(written).slice(0, MIX_SIZE - 4).map(function (item) {
+      return questionFromExercise(item.exercise, item.topicId, item.index);
+    });
     return questions.concat([presentDrill(), presentDrill(), pastDrill(), pastDrill()]);
   }
 
@@ -286,6 +296,7 @@
           className: "btn btn--block",
           onClick: function () { context.navigate("module/verbs/topic/" + topic.id + "/practice"); }
         }, [icon("play"), t("lessons.practice")]),
+        AppMarks.countLine(context.getData(), "verbs:" + topic.id),
         AppProgress.completeButton(context, "verbs:" + topic.id)
       ]),
       parts.buildBottomNav("home", context)
@@ -365,6 +376,7 @@
           title: topic.title[lang()],
           backRoute: "module/verbs/topic/" + topic.id,
           resultKey: "verbs-" + topic.id,
+          sectionKey: "verbs:" + topic.id,
           questions: topicQuestions(topic)
         });
         return;

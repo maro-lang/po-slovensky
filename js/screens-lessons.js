@@ -7,9 +7,11 @@
  *   <unitId>/practice      -> the unit's exercises (quiz)
  *
  * Exercise types (see data/lessons-a1.js): "meaning", "say", "fill", "listen".
+ * Each exercise can be swiped in the practice to mark it as understood
+ * (exercise-marks.js); the unit page and the list show how many are marked.
  *
  * Depends on: data/lessons-a1.js and data/lessons-a2.js (AppData.lessons), ui.js, i18n.js,
- * speech.js, screens.js (AppScreens.parts) and quiz.js (AppQuiz).
+ * speech.js, screens.js (AppScreens.parts), quiz.js (AppQuiz) and exercise-marks.js (AppMarks).
  */
 
 (function () {
@@ -33,7 +35,10 @@
     /** One row of the list: number, Slovak title, meaning and best score. */
     function unitRow(unit) {
       const best = context.getBestResult("lesson-" + unit.id);
-      const subtitle = unit.title[lang()] + (best ? " · " + t("common.bestScore", { correct: best.correct, total: best.total }) : "");
+      const understood = AppMarks.shortCount(context.getData(), "lesson:" + unit.id);
+      const subtitle = unit.title[lang()]
+        + (best ? " · " + t("common.bestScore", { correct: best.correct, total: best.total }) : "")
+        + (understood ? " · " + understood : "");
       return el("li", {}, [
         el("button", { className: "list-row" + AppProgress.doneClass(context.getData(), "lesson:" + unit.id), "data-unit": unit.id, onClick: function () { context.navigate("module/lessons/" + unit.id); } }, [
           el("span", { className: "chip" + (best ? " chip--done" : "") }, [String(unit.number)]),
@@ -109,6 +114,7 @@
       className: "btn btn--block",
       onClick: function () { context.navigate("module/lessons/" + unit.id + "/practice"); }
     }, [icon("play"), t("lessons.practice")]));
+    content.push(AppMarks.countLine(context.getData(), "lesson:" + unit.id));
     content.push(AppProgress.completeButton(context, "lesson:" + unit.id));
 
     container.append(
@@ -120,9 +126,13 @@
 
   // ===== Practice =====
 
-  /** Converts the unit's exercises into quiz questions. */
-  function buildQuestions(unit) {
-    return unit.exercises.map(function (exercise) {
+  /**
+   * Converts the unit's exercises into quiz questions. With `sectionKey`
+   * ("lesson:a1-1", "real:obed"…) each question gets the key of its mark
+   * (section + "#" + its number), so it can be swiped as understood.
+   */
+  function buildQuestions(unit, sectionKey) {
+    const questions = unit.exercises.map(function (exercise) {
       if (exercise.type === "meaning") {
         return {
           prompt: t("lessons.whatMeans"),
@@ -162,6 +172,10 @@
         afterAnswer: { sk: exercise.options[exercise.answer], text: "" }
       };
     });
+    if (sectionKey) {
+      questions.forEach(function (question, index) { question.markKey = AppMarks.exerciseKey(sectionKey, index); });
+    }
+    return questions;
   }
 
   // ===== Router for this module =====
@@ -175,7 +189,8 @@
         title: unit.title.sk,
         backRoute: "module/lessons/" + unit.id,
         resultKey: "lesson-" + unit.id,
-        questions: buildQuestions(unit)
+        sectionKey: "lesson:" + unit.id,
+        questions: buildQuestions(unit, "lesson:" + unit.id)
       });
     } else {
       unitPage(container, context, unit);

@@ -18,7 +18,7 @@
 
 // ===== Configuration =====
 
-const CACHE_VERSION = "0.7.0"; // keep equal to APP_VERSION in js/main.js
+const CACHE_VERSION = "0.8.0"; // keep equal to APP_VERSION in js/main.js
 const CACHE_NAME = "po-slovensky-" + CACHE_VERSION;
 
 // Every file the app needs to work offline (paths relative to this file).
@@ -49,6 +49,7 @@ const APP_FILES = [
   "js/srs.js",
   "js/friends.js",
   "js/progress.js",
+  "js/exercise-marks.js",
   "js/study-time.js",
   "js/vendor/firebase-lite.js",
   "js/screens.js",

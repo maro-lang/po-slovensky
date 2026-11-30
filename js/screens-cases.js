@@ -14,7 +14,7 @@
  * css/styles.css) and keeps it everywhere: badges, endings, tables.
  *
  * Depends on: data/cases.js (AppData.cases), ui.js, i18n.js, speech.js,
- * screens.js (AppScreens.parts) and quiz.js (AppQuiz).
+ * screens.js (AppScreens.parts), quiz.js (AppQuiz) and exercise-marks.js (AppMarks).
  */
 
 (function () {
@@ -163,6 +163,7 @@
           onClick: function () { context.navigate("module/cases/practice/" + caseId); }
         }, [icon("play"), t("cases.practiceThis", { name: info.name[lang()].toLowerCase() })]),
         best ? el("p", { className: "muted small center" }, [t("common.bestScore", { correct: best.correct, total: best.total })]) : null,
+        AppMarks.countLine(context.getData(), "case:" + caseId),
         AppProgress.completeButton(context, "case:" + caseId)
       ]),
       parts.buildBottomNav("home", context)
@@ -236,6 +237,8 @@
     });
 
     return chosen.map(function (exercise) {
+      // Its mark key uses the sentence's number in the whole list (see exercise-marks.js).
+      const markKey = AppMarks.exerciseKey("case:" + exercise.answerCase, DATA.EXERCISES.indexOf(exercise));
       const answer = exercise.forms[DATA.ORDER.indexOf(exercise.answerCase)];
       // Distinct wrong forms (some cases share the same form), at most 3.
       const wrongForms = AppQuiz.shuffled(exercise.forms.filter(function (form, index, all) {
@@ -249,6 +252,7 @@
         options: [answer].concat(wrongForms),
         answerIndex: 0,
         slovakOptions: true,
+        markKey: markKey,
         afterAnswer: {
           sk: exercise.sk.replace("___", answer),
           text: exercise[lang()] + " — " + caseInfo.name[lang()] + " (" + caseInfo.questions.sk + ")"
@@ -263,6 +267,7 @@
       title: validCase ? DATA.CASES[validCase].name[lang()] : t("cases.practiceAll"),
       backRoute: validCase ? "module/cases/case/" + validCase : "module/cases",
       resultKey: validCase ? "cases-" + validCase : "cases-all",
+      sectionKey: validCase ? "case:" + validCase : null,
       questions: validCase ? buildQuestions(validCase) : AppQuiz.shuffled(buildQuestions(null)).slice(0, 10)
     });
   }

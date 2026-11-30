@@ -14,14 +14,22 @@
  *       options: ["mesta", "meste"],
  *       answerIndex: 0,             // which option is right (before shuffling)
  *       slovakOptions: true,        // options are Slovak: tap-to-hear after answering
- *       afterAnswer: { sk: "Idem do mesta.", text: "Voy a la ciudad." } // optional
- *     } ]
+ *       afterAnswer: { sk: "Idem do mesta.", text: "Voy a la ciudad." }, // optional
+ *       markKey: "case:gen#4"       // optional: the exercise can be swiped to mark it "understood"
+ *     } ],
+ *     sectionKey: "case:gen"        // optional: show "Exercises understood: x of y" at the end
  *   })
  *
  * Every right answer is worth POINTS_PER_ANSWER points, given at the end.
  *
+ * Swiping (version 0.8.0): the box with the question can be swiped right to
+ * mark the exercise as understood (it moves a little to the right and gets a
+ * thin outline) and left to un-mark it. Arrow keys do the same when the box
+ * has the keyboard focus. The marks are kept by exercise-marks.js (AppMarks).
+ *
  * Depends on: ui.js (AppUI), i18n.js (AppText), speech.js (AppSpeech),
- * screens.js (AppScreens.parts for the header and navigation bar).
+ * screens.js (AppScreens.parts for the header and navigation bar),
+ * exercise-marks.js (AppMarks).
  */
 
 (function () {
@@ -34,6 +42,14 @@
   // ===== Configuration =====
 
   const POINTS_PER_ANSWER = 10;
+
+  // A horizontal drag of at least this many pixels marks / un-marks the exercise.
+  const SWIPE_DISTANCE = 60;
+  // Pixels the finger must move before we decide if the drag is sideways or a scroll.
+  const SWIPE_DECIDE_AFTER = 10;
+  // The box follows the finger at this fraction of the distance, up to SWIPE_MAX_SHIFT pixels.
+  const SWIPE_FOLLOW = 0.6;
+  const SWIPE_MAX_SHIFT = 60;
 
   // ===== Helpers =====
 
@@ -60,6 +76,90 @@
         AppSpeech.speak(skText);
       }
     }, [icon("speaker")]);
+  }
+
+  // ===== Swipe to mark as understood =====
+
+  /**
+   * Makes a box swipeable. `isMarked()` says the current state; `setMarked(bool)`
+   * saves a new one and returns nothing. The look comes from the class
+   * "is-understood" (see styles.css, section "Swipe to mark").
+   *
+   * Pointer events cover finger and mouse alike. The box has
+   * "touch-action: pan-y", so the browser still scrolls the page up and down
+   * while we handle sideways drags ourselves.
+   */
+  function makeSwipeable(box, isMarked, setMarked) {
+    let startX = 0;
+    let startY = 0;
+    let pointerId = null;
+    let direction = null; // null = not decided yet, "x" = sideways drag, "y" = page scroll
+
+    /** Puts the box in its resting place and look for the current state. */
+    function settle() {
+      box.classList.remove("is-dragging");
+      box.style.transform = "";
+      box.classList.toggle("is-understood", isMarked());
+      box.setAttribute("aria-pressed", isMarked() ? "true" : "false");
+    }
+
+    function change(marked) {
+      if (marked !== isMarked()) setMarked(marked);
+      settle();
+    }
+
+    box.addEventListener("pointerdown", function (event) {
+      if (event.button !== undefined && event.button !== 0) return; // left button / finger only
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      direction = null;
+    });
+
+    box.addEventListener("pointermove", function (event) {
+      if (event.pointerId !== pointerId) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+
+      if (direction === null) {
+        if (Math.abs(dx) < SWIPE_DECIDE_AFTER && Math.abs(dy) < SWIPE_DECIDE_AFTER) return;
+        direction = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (direction === "x") {
+          box.classList.add("is-dragging");
+          box.setPointerCapture(pointerId); // keep getting the moves even outside the box
+        }
+      }
+      if (direction !== "x") return;
+
+      // Follow the finger (slower than it, and not too far).
+      const shift = Math.max(-SWIPE_MAX_SHIFT, Math.min(SWIPE_MAX_SHIFT, dx * SWIPE_FOLLOW));
+      const base = isMarked() ? 10 : 0; // a marked box rests 10 px to the right
+      box.style.transform = "translateX(" + (base + shift) + "px)";
+    });
+
+    function finish(event) {
+      if (event.pointerId !== pointerId) return;
+      const dx = event.clientX - startX;
+      const wasSideways = direction === "x";
+      pointerId = null;
+      direction = null;
+      if (!wasSideways) return;
+      if (event.type === "pointerup" && dx >= SWIPE_DISTANCE) change(true);
+      else if (event.type === "pointerup" && dx <= -SWIPE_DISTANCE) change(false);
+      else settle(); // too short, or cancelled: back to where it was
+    }
+    box.addEventListener("pointerup", finish);
+    box.addEventListener("pointercancel", finish);
+
+    // Keyboard: arrow right marks, arrow left un-marks.
+    box.tabIndex = 0;
+    box.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowRight") { event.preventDefault(); change(true); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); change(false); }
+    });
+
+    box.classList.add("swipe-card");
+    settle();
   }
 
   // ===== Quiz flow =====
@@ -118,6 +218,21 @@
         promptCard.append(el("p", { className: "sk-text" }, [question.skText]));
       }
       body.append(promptCard);
+
+      // Exercises with a fixed place in the data can be marked as understood.
+      if (question.markKey) {
+        const hint = el("p", { className: "muted small swipe-hint", "aria-live": "polite" });
+        const drawHint = function () {
+          hint.textContent = AppMarks.isMarked(context.getData(), question.markKey) ? t("marks.hintMarked") : t("marks.hint");
+        };
+        makeSwipeable(promptCard,
+          function () { return AppMarks.isMarked(context.getData(), question.markKey); },
+          function (marked) { AppMarks.setMarked(context, question.markKey, marked); drawHint(); });
+        promptCard.setAttribute("aria-label", t("marks.boxLabel"));
+        promptCard.dataset.markKey = question.markKey; // lets tests (and debugging) find the exercise
+        drawHint();
+        body.append(hint);
+      }
 
       // The options. After one is chosen, all are locked and coloured.
       const feedbackArea = el("div", { className: "quiz__feedback" });
@@ -182,6 +297,12 @@
       }
     }
 
+    /** True when the section has exercises and every one is marked as understood. */
+    function allUnderstood(sectionKey) {
+      const stats = AppMarks.count(context.getData(), sectionKey);
+      return stats.total > 0 && stats.done === stats.total;
+    }
+
     /** Shows the score, gives the points and offers to repeat. */
     function showResult() {
       const points = correctCount * POINTS_PER_ANSWER;
@@ -191,6 +312,10 @@
         el("div", { className: "card quiz__result" }, [
           el("p", { className: "quiz__score" }, [t("common.score", { correct: correctCount, total: questions.length })]),
           el("p", { className: "quiz__points" }, [t("common.pointsEarned", { points: points })]),
+          // How many exercises of the section are understood, and whether it is now complete.
+          settings.sectionKey ? AppMarks.countLine(context.getData(), settings.sectionKey) : null,
+          settings.sectionKey && allUnderstood(settings.sectionKey)
+            ? el("p", { className: "notice notice--info marks-complete" }, [t("marks.sectionComplete")]) : null,
           el("div", { className: "button-row" }, [
             el("button", { className: "btn btn--secondary", type: "button", onClick: function () { context.navigate(settings.backRoute); } }, [t("common.back")]),
             el("button", { className: "btn", type: "button", onClick: function () { context.rerender(); } }, [t("common.retry")])
@@ -204,6 +329,7 @@
 
   window.AppQuiz = {
     start: start,
+    makeSwipeable: makeSwipeable,
     speakButton: speakButton,
     shuffled: shuffled
   };

@@ -12,7 +12,9 @@
  * The learner decides when a section is done, with the button
  * "Mark as completed" at the end of each one. Decks are also marked
  * automatically once every card of the deck has been reviewed at least once
- * (see markLearnedDecks).
+ * (see markLearnedDecks). Lesson units, real-life situations, cases and verb
+ * topics are also marked automatically when every exercise of the section
+ * has been swiped as understood (see exercise-marks.js, version 0.8.0).
  *
  * How to use:
  *   AppProgress.completeButton(context, "lesson:a1-1") -> the toggle button
