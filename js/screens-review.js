@@ -179,12 +179,21 @@
     return results;
   }
 
+  /**
+   * Extra CSS class for a card row: red if the last answer was "I didn't know",
+   * yellow if it was "Hard", nothing otherwise. Card ids are "<deck id>:<Slovak word>".
+   */
+  function difficultyClass(deck, card, data) {
+    const difficulty = AppSRS.difficultyOf(deck.id + ":" + card.sk, data);
+    return difficulty ? " phrase-row--" + difficulty : "";
+  }
+
   /** One search result: drawing, word, meaning, its deck and a speaker button. */
   function searchResultRow(result, context) {
     const deck = result.deck;
     const card = result.card;
     const deckTitle = deck.title ? deck.title[lang()] : deck.name;
-    return el("li", { className: "phrase-row search-hit" }, [
+    return el("li", { className: "phrase-row search-hit" + difficultyClass(deck, card, context.getData()) }, [
       card.icon ? picture(card.icon, card.sk, "pic--small", card.icon2) : null,
       // The text is a button that opens the deck at this card.
       el("button", {
@@ -347,8 +356,11 @@
     const stats = AppSRS.deckStats(deck, data);
     const title = deck.title ? deck.title[lang()] : deck.name;
 
+    let hasColouredCards = false;
     const cardRows = deck.cards.map(function (card, index) {
-      const row = el("li", { className: "phrase-row" + (index === foundIndex ? " phrase-row--found" : "") }, [
+      const colour = difficultyClass(deck, card, data);
+      if (colour) hasColouredCards = true;
+      const row = el("li", { className: "phrase-row" + colour + (index === foundIndex ? " phrase-row--found" : "") }, [
         card.icon ? picture(card.icon, card.sk, "pic--small", card.icon2) : null,
         el("div", { className: "phrase-row__text" }, [
           el("span", { className: "phrase-row__sk" }, [card.sk]),
@@ -385,6 +397,11 @@
 
     content.push(
       parts.sectionLabel(t("review.cards", { count: deck.cards.length })),
+      // What the red and yellow rows mean, only when there are some.
+      hasColouredCards ? el("p", { className: "muted small difficulty-legend" }, [
+        el("span", { className: "difficulty-dot difficulty-dot--again" }), t("review.legendAgain"),
+        el("span", { className: "difficulty-dot difficulty-dot--hard" }), t("review.legendHard")
+      ]) : null,
       deck.cards.length ? el("ul", { className: "card list" }, cardRows) : el("p", { className: "muted" }, [t("review.emptyDeck")])
     );
 
@@ -552,8 +569,10 @@
         // not know the card (it comes back tomorrow); otherwise it is practice.
         if (!practiceAll || grade === "again") {
           AppSRS.grade(entry, grade, context.getData());
-          context.saveData();
         }
+        // The colour of the card in the lists (red / yellow) follows every answer.
+        AppSRS.noteDifficulty(entry.id, grade, context.getData());
+        context.saveData();
         points += POINTS[grade];
         queue.shift();
         if (grade === "again" && !repeated.has(entry.id)) {

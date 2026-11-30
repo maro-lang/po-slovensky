@@ -36,7 +36,8 @@
         baseLanguage: null, // "es" or "en"; null means "not chosen yet"
         nickname: "",
         friends: { groupCode: null }, // friends' group (stage 4)
-        reviewLevel: "all" // decks used by the general review: "all", "A1", "A2" or "B1"
+        reviewLevel: "all", // decks used by the general review: "all", "A1", "A2" or "B1"
+        theme: "auto" // look of the app: "auto" (like the phone), "light" or "dark" (theme.js)
       },
       progress: {
         totalPoints: 0,
@@ -45,6 +46,7 @@
         results: {}, // best score per exercise, e.g. { "cases-gen": { correct: 4, total: 5 } }
         cards: {}, // spaced-review state per card, e.g. { "food:chlieb": { box: 2, due: "2026-11-25" } }
         newToday: null, // { date, count }: new cards introduced today (daily limit)
+        difficulty: {}, // last answer per card when it was "hard" or "again": { "food:chlieb": "hard" }
         customDecks: [], // the learner's own decks: [{ id, name, icon, cards: [...] }]
         friendsSync: { pending: false }, // true when the friends' table needs an upload
         completed: {}, // sections marked as completed: { "lesson:a1-1": "2026-11-23" }

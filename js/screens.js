@@ -305,7 +305,34 @@
     ]);
   }
 
-  /** Settings screen: language, nickname, backup and app information. */
+  /**
+   * Joined buttons Automatic / Light / Dark. The choice is saved and applied
+   * at once (theme.js); "Automatic" follows the phone's own setting.
+   */
+  function buildThemeSelector(context) {
+    const current = context.getData().settings.theme || "auto";
+    const buttons = AppTheme.CHOICES.map(function (choice) {
+      return el("button", {
+        type: "button",
+        className: "segmented__option" + (choice === current ? " segmented__option--active" : ""),
+        "aria-pressed": String(choice === current),
+        "data-theme-choice": choice,
+        onClick: function () {
+          context.getData().settings.theme = choice;
+          context.saveData();
+          AppTheme.apply(choice);
+          buttons.forEach(function (button) {
+            const active = button.getAttribute("data-theme-choice") === choice;
+            button.classList.toggle("segmented__option--active", active);
+            button.setAttribute("aria-pressed", String(active));
+          });
+        }
+      }, [t("settings.theme_" + choice)]);
+    });
+    return el("div", { className: "segmented segmented--three", role: "group", "aria-label": t("settings.theme") }, buttons);
+  }
+
+  /** Settings screen: language, look, nickname, backup and app information. */
   function settings(container, context) {
     const offlineText = context.isOfflineReady() ? t("settings.offlineReady") : t("settings.offlineNotReady");
 
@@ -314,6 +341,9 @@
       el("section", { className: "content" }, [
         sectionLabel(t("settings.language")),
         buildLanguageSelector(context),
+        sectionLabel(t("settings.theme")),
+        buildThemeSelector(context),
+        el("p", { className: "muted small note" }, [t("settings.themeHint")]),
         sectionLabel(t("settings.nickname")),
         el("div", { className: "card" }, [buildNicknameForm(context)]),
         sectionLabel(t("settings.backupTitle")),

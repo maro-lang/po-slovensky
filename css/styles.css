@@ -10,7 +10,14 @@
  * 5. cards and lists  6. buttons and forms  7. onboarding  8. home
  * 9. module page  10. toast and helpers.
  *
- * Depends on: fonts/*.woff2. Used by index.html.
+ * Themes (version 0.8.1): js/theme.js puts data-theme="light" or "dark" on
+ * <html>, following the choice in Settings (Automatic / Light / Dark). The
+ * light colours are the normal rules; every dark colour is a rule that starts
+ * with html[data-theme="dark"] (before 0.8.1 they were inside
+ * "@media (prefers-color-scheme: dark)", which only followed the phone).
+ * Accent colour: light sky blue since version 0.8.0 (see --accent).
+ *
+ * Depends on: fonts/*.woff2. Used by index.html (after it, js/theme.js).
  */
 
 /* ===== 1. Font (Inter, SIL Open Font License, see fonts/LICENSE-Inter.txt) ===== */
@@ -56,20 +63,20 @@
   --nav-height: 64px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1014;
-    --surface: #171a20;
-    --surface-muted: #1e222a;
-    --border: #272c35;
-    --text: #e8eaee;
-    --text-muted: #9aa1ad;
-    --accent: #72b9ea;      /* lighter sky blue on dark (before: #7c9bff) */
-    --accent-soft: #15232e;
-    --accent-text: #0e1014;
-    --shadow: none;
-  }
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] {
+  --bg: #0e1014;
+  --surface: #171a20;
+  --surface-muted: #1e222a;
+  --border: #272c35;
+  --text: #e8eaee;
+  --text-muted: #9aa1ad;
+  --accent: #72b9ea;      /* lighter sky blue on dark (before: #7c9bff) */
+  --accent-soft: #15232e;
+  --accent-text: #0e1014;
+  --shadow: none;
 }
+
 
 /* ===== 3. Base ===== */
 
@@ -206,7 +213,7 @@ p { margin: 0; }
    mode, where white would not show on the white cards). Inset shadow, so
    the layout does not move. */
 :root { --done-outline: var(--accent); }
-@media (prefers-color-scheme: dark) { :root { --done-outline: #ffffff; } }
+html[data-theme="dark"] { --done-outline: #ffffff; }
 .list-row.is-done { box-shadow: inset 0 0 0 1px var(--done-outline); border-radius: 12px; }
 .card.is-done { border-color: var(--done-outline); }
 .list-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -380,20 +387,20 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 .case-text-loc { color: #c2410c; }
 .case-text-ins { color: #1d4ed8; }
 
-@media (prefers-color-scheme: dark) {
-  .case-nom { --c: #b6bfcc; --c-soft: #232831; }
-  .case-gen { --c: #b9a1f5; --c-soft: #2a2241; }
-  .case-dat { --c: #6fd3b0; --c-soft: #10302a; }
-  .case-acc { --c: #f2b45d; --c-soft: #35270f; }
-  .case-loc { --c: #f59a72; --c-soft: #3a2015; }
-  .case-ins { --c: #8eaaff; --c-soft: #1c2645; }
-  .case-text-nom { color: #b6bfcc; }
-  .case-text-gen { color: #b9a1f5; }
-  .case-text-dat { color: #6fd3b0; }
-  .case-text-acc { color: #f2b45d; }
-  .case-text-loc { color: #f59a72; }
-  .case-text-ins { color: #8eaaff; }
-}
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] .case-nom { --c: #b6bfcc; --c-soft: #232831; }
+html[data-theme="dark"] .case-gen { --c: #b9a1f5; --c-soft: #2a2241; }
+html[data-theme="dark"] .case-dat { --c: #6fd3b0; --c-soft: #10302a; }
+html[data-theme="dark"] .case-acc { --c: #f2b45d; --c-soft: #35270f; }
+html[data-theme="dark"] .case-loc { --c: #f59a72; --c-soft: #3a2015; }
+html[data-theme="dark"] .case-ins { --c: #8eaaff; --c-soft: #1c2645; }
+html[data-theme="dark"] .case-text-nom { color: #b6bfcc; }
+html[data-theme="dark"] .case-text-gen { color: #b9a1f5; }
+html[data-theme="dark"] .case-text-dat { color: #6fd3b0; }
+html[data-theme="dark"] .case-text-acc { color: #f2b45d; }
+html[data-theme="dark"] .case-text-loc { color: #f59a72; }
+html[data-theme="dark"] .case-text-ins { color: #8eaaff; }
+
 
 /* Square with the case number, in the case colour. */
 .case-badge {
@@ -484,9 +491,9 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
   font-size: 0.875rem;
   margin-bottom: 16px;
 }
-@media (prefers-color-scheme: dark) {
-  .notice { background: #33270c; color: #f3d68e; border-color: #5a4515; }
-}
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] .notice { background: #33270c; color: #f3d68e; border-color: #5a4515; }
+
 
 /* ===== 13. Exercises (quiz) ===== */
 
@@ -511,10 +518,10 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 .option:disabled { cursor: default; }
 .option--correct { border-color: #16a34a; background: #e9f8ee; color: #14532d; }
 .option--wrong { border-color: #dc2626; background: #fdecec; color: #7f1d1d; }
-@media (prefers-color-scheme: dark) {
-  .option--correct { background: #0f2e1b; color: #a7f3c0; }
-  .option--wrong { background: #3a1414; color: #fecaca; }
-}
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] .option--correct { background: #0f2e1b; color: #a7f3c0; }
+html[data-theme="dark"] .option--wrong { background: #3a1414; color: #fecaca; }
+
 
 .quiz__explanation { margin-top: 16px; padding: 16px; }
 .quiz__explanation.is-right { border-color: #16a34a; }
@@ -586,13 +593,13 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 .grade-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
 .grade { padding: 13px 8px; font-size: 0.95rem; }
 .grade--again { background: #fdecec; color: #991b1b; }
-.grade--hard { background: #fdf1df; color: #92400e; }
+.grade--hard { background: #fdf3c4; color: #7a5600; }   /* yellow, same as the "hard" rows */
 .grade--known { background: #e9f8ee; color: #166534; }
-@media (prefers-color-scheme: dark) {
-  .grade--again { background: #3a1414; color: #fecaca; }
-  .grade--hard { background: #35270f; color: #f2c879; }
-  .grade--known { background: #0f2e1b; color: #a7f3c0; }
-}
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] .grade--again { background: #4a1717; color: #fecaca; }
+html[data-theme="dark"] .grade--hard { background: #4f430d; color: #f8e27f; }
+html[data-theme="dark"] .grade--known { background: #0f2e1b; color: #a7f3c0; }
+
 [hidden] { display: none !important; }
 
 /* ===== 15. Friends' leaderboard (stage 4) ===== */
@@ -665,10 +672,10 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 .exam-timer--warning { background: #fff1d6; color: #8a5300; }
 .exam-timer--over { background: #fdecec; color: #b42318; }
 .exam-timer--stopped { opacity: 0.6; }
-@media (prefers-color-scheme: dark) {
-  .exam-timer--warning { background: #33270c; color: #f3d68e; }
-  .exam-timer--over { background: #3a1414; color: #fecaca; }
-}
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] .exam-timer--warning { background: #33270c; color: #f3d68e; }
+html[data-theme="dark"] .exam-timer--over { background: #3a1414; color: #fecaca; }
+
 
 .exam-part { padding-top: 12px; }
 .exam-instruction { font-weight: 600; margin: 24px 4px 10px; }
@@ -716,10 +723,10 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 .score-badge { font-weight: 700; font-size: 0.85rem; padding: 3px 10px; border-radius: 999px; flex: none; }
 .score-badge--pass { background: #e9f8ee; color: #14532d; }
 .score-badge--fail { background: #fff1d6; color: #8a5300; }
-@media (prefers-color-scheme: dark) {
-  .score-badge--pass { background: #0f2e1b; color: #a7f3c0; }
-  .score-badge--fail { background: #33270c; color: #f3d68e; }
-}
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] .score-badge--pass { background: #0f2e1b; color: #a7f3c0; }
+html[data-theme="dark"] .score-badge--fail { background: #33270c; color: #f3d68e; }
+
 .exam-summary { text-align: center; margin-top: 16px; }
 .exam-summary__value { margin: 8px 0; font-size: 1.4rem; }
 .exam-summary__value .score-badge { font-size: 1.2rem; padding: 6px 16px; }
@@ -733,9 +740,9 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 /* "Mark as completed" button; green when the section is done. */
 .complete-btn { margin-top: 12px; }
 .complete-btn--done { background: #e9f8ee; color: #14532d; border-color: #b7e4c7; }
-@media (prefers-color-scheme: dark) {
-  .complete-btn--done { background: #0f2e1b; color: #a7f3c0; border-color: #1f5133; }
-}
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] .complete-btn--done { background: #0f2e1b; color: #a7f3c0; border-color: #1f5133; }
+
 .complete-row { padding-top: 4px; }
 .complete-row .complete-btn { margin-top: 0; padding: 10px 14px; }
 
@@ -882,3 +889,22 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 .quiz { overflow-x: clip; }
 .marks-count { text-align: center; margin: 8px 0 0; }
 .marks-complete { margin-top: 12px; }
+
+/* ===== 22. Difficult cards in the lists (version 0.8.1) =====
+   The last answer to a card colours its row in the deck page and in the
+   search results: red = "I didn't know it", yellow = "Hard". Same colours
+   as the grade buttons. */
+.phrase-row--again { background: #fdecec; }
+.phrase-row--hard { background: #fdf3c4; }
+/* dark theme (see section "Themes" at the top) */
+html[data-theme="dark"] .phrase-row--again { background: #4a1717; }
+html[data-theme="dark"] .phrase-row--hard { background: #4f430d; }
+
+/* The rows sit inside a card: round the coloured first / last row like the card. */
+.list > .phrase-row--again:first-child, .list > .phrase-row--hard:first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.list > .phrase-row--again:last-child, .list > .phrase-row--hard:last-child { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.difficulty-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 4px 8px; }
+.difficulty-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 6px; }
+.difficulty-dot:first-child { margin-left: 0; }
+.difficulty-dot--again { background: #f3b4b4; }
+.difficulty-dot--hard { background: #f0d66b; }

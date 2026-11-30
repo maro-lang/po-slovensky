@@ -21,7 +21,7 @@
   // ===== Configuration =====
 
   // Shown in Settings. Keep it equal to CACHE_VERSION in sw.js.
-  const APP_VERSION = "0.8.0";
+  const APP_VERSION = "0.8.1";
 
   // ===== State =====
 
@@ -108,6 +108,7 @@
   function reloadData() {
     appData = AppStorage.load();
     if (appData.settings.baseLanguage) AppText.setLanguage(appData.settings.baseLanguage);
+    AppTheme.apply(appData.settings.theme); // the backup may bring another light / dark choice
     renderCurrentRoute();
   }
 

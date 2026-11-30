@@ -17,12 +17,17 @@
  *   AppSRS.deckStats(deck, data)          -> { due, fresh, learned, total }
  *   AppSRS.buildSession(decks, data, oneDeck) -> list of cards to review now
  *   AppSRS.grade(card, "known"|"hard"|"again", data) -> updates the card's state
+ *   AppSRS.noteDifficulty(cardId, answer, data) -> remembers the last answer if it was
+ *                                           "hard" or "again" (forgets it on "known")
+ *   AppSRS.difficultyOf(cardId, data)     -> "again" (red), "hard" (yellow) or "" 
  *   AppSRS.iconUrl(emoji)                 -> path of the card's OpenMoji drawing
  *   AppSRS.dailyPhrases(dateText, count)  -> the phrases of the day
  *
  * Saved data (inside data.progress, see storage.js):
  *   cards       -> { "<card id>": { box: 2, due: "2026-11-25" } }
  *   newToday    -> { date: "2026-11-23", count: 4 } new cards introduced today
+ *   difficulty  -> { "<card id>": "again" | "hard" } last answer, when it was not
+ *                  "I knew it" (version 0.8.1: red / yellow rows in the deck lists)
  *   customDecks -> the learner's own decks
  *
  * Depends on: data/vocabulary.js and data/lessons-a1.js (AppData).
@@ -143,6 +148,24 @@
     progress.cards[entry.id] = { box: box, due: due };
   }
 
+  // ===== Difficult cards (red / yellow in the lists) =====
+
+  /**
+   * Remembers how hard a card was the last time: "again" (didn't know it) or
+   * "hard". Answering "I knew it" removes the colour. Called for every answer,
+   * also in the free practice "review again", which leaves the schedule alone.
+   */
+  function noteDifficulty(cardId, answer, data) {
+    if (!data.progress.difficulty) data.progress.difficulty = {};
+    if (answer === "again" || answer === "hard") data.progress.difficulty[cardId] = answer;
+    else delete data.progress.difficulty[cardId];
+  }
+
+  /** "again", "hard" or "" for a card (its last answer, see noteDifficulty). */
+  function difficultyOf(cardId, data) {
+    return (data.progress.difficulty && data.progress.difficulty[cardId]) || "";
+  }
+
   // ===== Pictures =====
 
   /**
@@ -199,6 +222,8 @@
     deckStats: deckStats,
     buildSession: buildSession,
     grade: grade,
+    noteDifficulty: noteDifficulty,
+    difficultyOf: difficultyOf,
     iconUrl: iconUrl,
     dailyPhrases: dailyPhrases
   };
