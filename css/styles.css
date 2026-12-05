@@ -938,3 +938,12 @@ html[data-theme="dark"] .phrase-row--hard { background: #4f430d; }
 }
 .update-notice__text { flex: 1; font-size: 0.95rem; }
 .update-notice__button { flex: none; width: auto; padding: 8px 14px; }
+
+/* ===== 25. Case topics: tables with several columns (0.9.0) ===== */
+.topic-table__title { margin: 14px 2px 6px; }
+.topic-table__label { font-weight: 600; }
+/* Up to five columns on a phone: smaller text, cells may wrap. */
+.table--topic { font-size: 0.86rem; }
+.table--topic th, .table--topic td { padding: 8px 5px; vertical-align: top; }
+.table--topic tbody th { width: 30px; }
+.table--topic thead th { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-align: left; }

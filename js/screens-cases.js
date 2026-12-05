@@ -7,8 +7,12 @@
  *                       singular endings of the 12 models
  *   models           -> list of the 12 declension models
  *   model/<id>       -> full table (singular and plural) of one model
- *   practice         -> exercise with all cases mixed
+ *   practice         -> exercise with all cases mixed (nouns and topics)
  *   practice/<id>    -> exercise with one case only
+ *   topic/<id>       -> a topic beyond the noun (adjectives, pronouns,
+ *                       prepositions with two cases, numbers, plural):
+ *                       tables, examples, tip (added in 0.9.0)
+ *   topic/<id>/practice -> exercises of that topic
  *
  * Every case has its own colour (classes .case-nom, .case-gen…, defined in
  * css/styles.css) and keeps it everywhere: badges, endings, tables.
@@ -46,6 +50,11 @@
       pieces[0],
       pieces[1] ? el("span", { className: "ending case-text-" + caseId }, [pieces[1]]) : null
     ]);
+  }
+
+  /** Text of a label that is either plain (Slovak) or { es, en }. */
+  function localText(label) {
+    return typeof label === "string" ? label : label[lang()];
   }
 
   /** A Slovak phrase with its translation and a button to hear it. */
@@ -89,6 +98,13 @@
 
     const best = context.getBestResult("cases-all");
 
+    // Topics beyond the noun, with how many of their exercises are understood.
+    const topicRows = DATA.TOPICS.map(function (topic, index) {
+      const marks = AppMarks.shortCount(context.getData(), "casetopic:" + topic.id);
+      return linkRow(el("span", { className: "chip" }, [String(index + 1)]), topic.title[lang()],
+        topic.sk + (marks ? " · " + marks : ""), "module/cases/topic/" + topic.id, context, "casetopic:" + topic.id);
+    });
+
     container.append(
       parts.buildHeader(t("cases.title"), "home", context),
       el("section", { className: "content" }, [
@@ -96,6 +112,8 @@
         parts.sectionLabel(t("cases.sixCases")),
         el("ul", { className: "card list" }, caseRows),
         el("p", { className: "muted small note" }, [t("cases.vocativeNote")]),
+        parts.sectionLabel(t("cases.topicsTitle")),
+        el("ul", { className: "card list" }, topicRows),
         parts.sectionLabel(t("cases.tablesTitle")),
         el("ul", { className: "card list" }, [
           linkRow(el("span", { className: "chip" }, [icon("table")]), t("cases.models"), t("cases.modelsHint"), "module/cases/models", context)
@@ -228,7 +246,97 @@
     );
   }
 
+  // ===== Topics beyond the noun =====
+
+  /**
+   * One table of a topic. The first column is the row label: a case badge
+   * ({ case: "gen" }) or a short text ({ label: "na" }).
+   */
+  function topicTable(table) {
+    const headCells = table.head.map(function (label) { return el("th", { scope: "col" }, [localText(label)]); });
+    const bodyRows = table.rows.map(function (row) {
+      // Only the coloured badge (not the case questions): these tables have up
+      // to five columns and must fit on a phone.
+      const rowLabel = row.case
+        ? caseBadge(row.case)
+        : el("span", { className: "topic-table__label" }, [localText(row.label)]);
+      return el("tr", {}, [el("th", { scope: "row" }, [rowLabel])].concat(row.cells.map(function (cell) {
+        return el("td", { className: "sk-cell" }, [cell]);
+      })));
+    });
+    return [
+      el("p", { className: "topic-table__title muted small" }, [table.title[lang()]]),
+      el("div", { className: "card table-card" }, [
+        el("table", { className: "table table--topic" }, [el("thead", {}, [el("tr", {}, headCells)]), el("tbody", {}, bodyRows)])
+      ])
+    ];
+  }
+
+  function topicPage(container, context, topicId) {
+    const parts = AppScreens.parts;
+    const topic = DATA.TOPICS.find(function (item) { return item.id === topicId; });
+    if (!topic) { context.navigate("module/cases"); return; }
+    const sectionKey = "casetopic:" + topic.id;
+    const best = context.getBestResult("casetopic-" + topic.id);
+
+    let tables = [];
+    topic.tables.forEach(function (table) { tables = tables.concat(topicTable(table)); });
+
+    container.append(
+      parts.buildHeader(topic.title[lang()], "module/cases", context),
+      el("section", { className: "content" }, [
+        el("p", { className: "muted" }, [topic.intro[lang()]]),
+        parts.sectionLabel(topic.sk)
+      ].concat(tables, [
+        parts.sectionLabel(t("cases.examples")),
+        el("ul", { className: "card list" }, topic.examples.map(function (example) {
+          return phraseRow(example.sk, example[lang()]);
+        })),
+        parts.sectionLabel(t("lessons.tip")),
+        el("div", { className: "card field" }, [el("p", {}, [topic.tip[lang()]])]),
+        el("button", {
+          className: "btn btn--block",
+          onClick: function () { context.navigate("module/cases/topic/" + topic.id + "/practice"); }
+        }, [icon("play"), t("common.practice")]),
+        best ? el("p", { className: "muted small center" }, [t("common.bestScore", { correct: best.correct, total: best.total })]) : null,
+        AppMarks.countLine(context.getData(), sectionKey),
+        AppProgress.completeButton(context, sectionKey)
+      ])),
+      parts.buildBottomNav("home", context)
+    );
+  }
+
+  /** Quiz questions of one topic (right option first; the quiz shuffles them). */
+  function topicQuestions(topic) {
+    return topic.exercises.map(function (exercise, index) {
+      return {
+        prompt: t("cases.topicPrompt") + (exercise.hint ? " (" + exercise.hint[lang()] + ")" : ""),
+        skText: exercise.sk,
+        options: exercise.options.slice(),
+        answerIndex: 0,
+        slovakOptions: true,
+        markKey: AppMarks.exerciseKey("casetopic:" + topic.id, index),
+        afterAnswer: { sk: exercise.sk.replace("___", exercise.options[0]), text: exercise[lang()] }
+      };
+    });
+  }
+
+  function topicPracticePage(container, context, topicId) {
+    const topic = DATA.TOPICS.find(function (item) { return item.id === topicId; });
+    if (!topic) { context.navigate("module/cases"); return; }
+    AppQuiz.start(container, context, {
+      title: topic.title[lang()],
+      backRoute: "module/cases/topic/" + topic.id,
+      resultKey: "casetopic-" + topic.id,
+      sectionKey: "casetopic:" + topic.id,
+      questions: topicQuestions(topic)
+    });
+  }
+
   // ===== Practice =====
+
+  // Questions in the mixed practice of all the cases.
+  const MIXED_PRACTICE_SIZE = 12;
 
   /** Turns the exercise sentences into quiz questions, optionally for one case. */
   function buildQuestions(onlyCaseId) {
@@ -247,7 +355,7 @@
       const caseInfo = DATA.CASES[exercise.answerCase];
 
       return {
-        prompt: t("cases.exercisePrompt", { noun: exercise.noun }),
+        prompt: t(exercise.plural ? "cases.exercisePromptPlural" : "cases.exercisePrompt", { noun: exercise.noun }),
         skText: exercise.sk,
         options: [answer].concat(wrongForms),
         answerIndex: 0,
@@ -261,6 +369,13 @@
     });
   }
 
+  /** A random mix of noun sentences and topic exercises. */
+  function mixedQuestions() {
+    let all = buildQuestions(null);
+    DATA.TOPICS.forEach(function (topic) { all = all.concat(topicQuestions(topic)); });
+    return AppQuiz.shuffled(all).slice(0, MIXED_PRACTICE_SIZE);
+  }
+
   function practicePage(container, context, caseId) {
     const validCase = caseId && DATA.CASES[caseId] ? caseId : null;
     AppQuiz.start(container, context, {
@@ -268,7 +383,7 @@
       backRoute: validCase ? "module/cases/case/" + validCase : "module/cases",
       resultKey: validCase ? "cases-" + validCase : "cases-all",
       sectionKey: validCase ? "case:" + validCase : null,
-      questions: validCase ? buildQuestions(validCase) : AppQuiz.shuffled(buildQuestions(null)).slice(0, 10)
+      questions: validCase ? buildQuestions(validCase) : mixedQuestions()
     });
   }
 
@@ -281,6 +396,8 @@
     else if (page === "models") modelsPage(container, context);
     else if (page === "model") modelPage(container, context, subParts[1] || "");
     else if (page === "practice") practicePage(container, context, subParts[1]);
+    else if (page === "topic" && subParts[2] === "practice") topicPracticePage(container, context, subParts[1] || "");
+    else if (page === "topic") topicPage(container, context, subParts[1] || "");
     else startPage(container, context);
   }
 

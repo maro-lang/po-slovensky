@@ -9,6 +9,8 @@
  *   case:<caseId>#<n>        -> sentence n of AppData.cases.EXERCISES (its
  *                               section is the case of the right answer)
  *   verbs:<topicId>#<n>      -> written exercise n of a verb topic
+ *   casetopic:<topicId>#<n>  -> exercise n of a case topic (adjectives,
+ *                               pronouns… in AppData.cases.TOPICS, 0.9.0)
  * The verb drills made at random from the tables change every time, so they
  * cannot be marked.
  *
@@ -65,6 +67,9 @@
     } else if (kind === "verbs" && AppData.verbs) {
       const topic = AppData.verbs.TOPICS.find(function (item) { return item.id === id; });
       count = topic ? topic.exercises.length : 0;
+    } else if (kind === "casetopic" && AppData.cases.TOPICS) {
+      const caseTopic = AppData.cases.TOPICS.find(function (item) { return item.id === id; });
+      count = caseTopic ? caseTopic.exercises.length : 0;
     } else if (kind === "case") {
       // Case sentences are numbered in the shared list, not per case.
       const keys = [];

@@ -5,6 +5,7 @@
  * What counts as a section (and its level):
  *   lesson:<unitId>      -> every lesson unit (its level: A1 or A2)
  *   case:<caseId>        -> the 6 cases of the case workshop (A1)
+ *   casetopic:<topicId>  -> the 5 case topics added in 0.9.0 (A2)
  *   pron:<sectionId>     -> the 8 pronunciation sections (A1)
  *   verbs:<topicId>      -> the 6 verb topics (A2)
  *   real:<situationId>   -> the 8 real-life situations in Bratislava (B1)
@@ -44,6 +45,8 @@
     const sections = [];
     AppData.lessons.UNITS.forEach(function (unit) { sections.push({ key: "lesson:" + unit.id, level: unit.level }); });
     AppData.cases.ORDER.forEach(function (caseId) { sections.push({ key: "case:" + caseId, level: "A1" }); });
+    // The case topics (adjectives, pronouns, two-case prepositions, numbers, plural) count for A2.
+    if (AppData.cases.TOPICS) AppData.cases.TOPICS.forEach(function (topic) { sections.push({ key: "casetopic:" + topic.id, level: "A2" }); });
     AppData.pronunciation.SECTIONS.forEach(function (section) { sections.push({ key: "pron:" + section.id, level: "A1" }); });
     if (AppData.verbs) AppData.verbs.TOPICS.forEach(function (topic) { sections.push({ key: "verbs:" + topic.id, level: "A2" }); });
     if (AppData.realLife) AppData.realLife.SITUATIONS.forEach(function (situation) { sections.push({ key: "real:" + situation.id, level: "B1" }); });
