@@ -589,6 +589,8 @@ html[data-theme="dark"] .option--wrong { background: #3a1414; color: #fecaca; }
 .flash__back { width: 100%; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 14px; }
 .flash__meaning { font-size: 1.25rem; font-weight: 600; color: var(--accent); }
 .flash__example { text-align: left; padding: 12px 0 0; }
+/* With three examples (0.8.2+), a thin line separates them. */
+.flash__example + .flash__example { border-top: 1px solid var(--border); margin-top: 10px; }
 
 .grade-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
 .grade { padding: 13px 8px; font-size: 0.95rem; }
@@ -908,3 +910,9 @@ html[data-theme="dark"] .phrase-row--hard { background: #4f430d; }
 .difficulty-dot:first-child { margin-left: 0; }
 .difficulty-dot--again { background: #f3b4b4; }
 .difficulty-dot--hard { background: #f0d66b; }
+
+/* ===== 23. Conjugator: level filter and level label (0.8.3) ===== */
+.verb-levels { margin: 10px 0; }
+.verb-count { margin: 6px 2px 0; }
+/* A1 / A2 label in each row: outlined, so it does not look like the aspect pill. */
+.pill--level { background: transparent; border: 1px solid var(--border); }

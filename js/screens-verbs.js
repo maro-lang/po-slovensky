@@ -86,6 +86,11 @@
     });
   }
 
+  /** Verbs that generated exercises may use (not the ones marked noDrill). */
+  function drillVerbs() {
+    return data().VERBS.filter(function (verb) { return !verb.noDrill; });
+  }
+
   /** Picks one random item of a list. */
   function pickRandom(items) {
     return items[Math.floor(Math.random() * items.length)];
@@ -106,7 +111,7 @@
 
   /** "Present of «písať» for «on / ona»" -> píše. Only imperfective verbs. */
   function presentDrill() {
-    const verb = pickRandom(data().VERBS.filter(function (v) { return v.aspect === "imp"; }));
+    const verb = pickRandom(drillVerbs().filter(function (v) { return v.aspect === "imp"; }));
     const personIndex = Math.floor(Math.random() * 6);
     const forms = presentForms(verb);
     const person = data().PERSONS[personIndex];
@@ -121,7 +126,7 @@
 
   /** "Past of «písať» for «ona»" -> písala. */
   function pastDrill() {
-    const verb = pickRandom(data().VERBS);
+    const verb = pickRandom(drillVerbs());
     const subjects = [
       { label: "on", form: verb.past[0] },
       { label: "ona", form: verb.past[1] },
@@ -204,6 +209,62 @@
     return el("div", { className: "pill-row" }, pills);
   }
 
+  // ===== Conjugator: level filter and search =====
+
+  // Choices of the level filter.
+  const VERB_LEVELS = ["all", "A1", "A2"];
+
+  // Text in the conjugator's search box. Kept outside the page so it is still
+  // there when the learner opens a verb and comes back.
+  let verbSearchText = "";
+
+  /** The level chosen for the conjugator list ("all" if none was chosen yet). */
+  function chosenVerbLevel(appData) {
+    const level = appData.settings.verbLevel;
+    return VERB_LEVELS.indexOf(level) >= 0 ? level : "all";
+  }
+
+  /**
+   * Lower case without diacritics, so "citat" finds "čítať" and "comer"
+   * finds "comer (todo)". (NFD splits "č" into "c" + a combining mark,
+   * and the marks are then removed.)
+   */
+  function withoutAccents(text) {
+    return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  /**
+   * Joined buttons All / A1 / A2. Choosing one saves it and calls `onChange`
+   * (which redraws only the list, so the page does not jump to the top).
+   */
+  function buildVerbLevelChooser(context, onChange) {
+    const buttons = VERB_LEVELS.map(function (level) {
+      return el("button", {
+        type: "button",
+        className: "segmented__option",
+        "data-verb-level": level,
+        onClick: function () {
+          context.getData().settings.verbLevel = level;
+          context.saveData();
+          markActive();
+          onChange();
+        }
+      }, [level === "all" ? t("verbs.levelAll") : level]);
+    });
+
+    /** Highlights the button of the chosen level. */
+    function markActive() {
+      const current = chosenVerbLevel(context.getData());
+      buttons.forEach(function (button) {
+        const isActive = button.getAttribute("data-verb-level") === current;
+        button.classList.toggle("segmented__option--active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+    markActive();
+    return el("div", { className: "segmented segmented--three verb-levels", role: "group", "aria-label": t("verbs.levelChooser") }, buttons);
+  }
+
   // ===== Start page =====
 
   function startPage(container, context) {
@@ -224,21 +285,36 @@
       ]);
     });
 
-    // Conjugator: every verb in alphabetical order, with a search box.
+    // Conjugator: every verb in alphabetical order, with a search box and
+    // a level filter (All / A1 / A2).
     const sortedVerbs = data().VERBS.slice().sort(function (a, b) { return a.inf.localeCompare(b.inf, "sk"); });
     const verbList = el("ul", { className: "card list" });
+    const countLine = el("p", { className: "muted small verb-count" });
     const searchInput = el("input", {
       type: "text", id: "verb-search", autocomplete: "off", spellcheck: "false",
       placeholder: t("verbs.searchPlaceholder"),
-      onInput: function () { drawVerbList(searchInput.value); }
+      value: verbSearchText,
+      onInput: function () {
+        verbSearchText = searchInput.value;
+        drawVerbList();
+      }
     });
+    const levelChooser = buildVerbLevelChooser(context, function () { drawVerbList(); });
 
-    /** Shows the verbs whose infinitive or meaning contains the search text. */
-    function drawVerbList(searchText) {
-      const query = searchText.trim().toLowerCase();
+    /** Shows the verbs of the chosen level whose infinitive or meaning contains the search text. */
+    function drawVerbList() {
+      const level = chosenVerbLevel(context.getData());
+      const query = withoutAccents(verbSearchText.trim());
+      // "objednať si" also finds "objednať": the list keeps one entry per verb.
+      const queryWithoutReflexive = query.replace(/ s[ai]$/, "");
       const matching = sortedVerbs.filter(function (verb) {
-        return !query || fullInfinitive(verb).includes(query) || verb[lang()].toLowerCase().includes(query);
+        if (level !== "all" && verb.level !== level) return false;
+        if (!query) return true;
+        return withoutAccents(fullInfinitive(verb)).includes(query) ||
+          withoutAccents(verb.inf).includes(queryWithoutReflexive) ||
+          withoutAccents(verb[lang()]).includes(query);
       });
+      countLine.textContent = t("verbs.shownCount", { count: matching.length });
       verbList.replaceChildren.apply(verbList, matching.length ? matching.map(function (verb) {
         return el("li", {}, [
           el("button", { className: "list-row list-row--compact", "data-verb": verb.inf, onClick: function () { context.navigate("module/verbs/verb/" + verb.inf); } }, [
@@ -246,13 +322,14 @@
               el("span", { className: "list-row__title" }, [fullInfinitive(verb)]),
               el("span", { className: "list-row__subtitle" }, [verb[lang()]])
             ]),
+            el("span", { className: "pill pill--level" }, [verb.level]),
             el("span", { className: "pill" }, [t(verb.aspect === "perf" ? "verbs.perfShort" : "verbs.impShort")]),
             el("span", { className: "list-row__chevron" }, [icon("chevronRight")])
           ])
         ]);
       }) : [el("li", { className: "field muted" }, [t("verbs.noMatch")])]);
     }
-    drawVerbList("");
+    drawVerbList();
 
     container.append(
       parts.buildHeader(t("verbs.title"), "home", context),
@@ -261,7 +338,9 @@
         el("ul", { className: "card list" }, topicRows),
         el("button", { className: "btn btn--block", onClick: function () { context.navigate("module/verbs/mix"); } }, [icon("play"), t("verbs.mixPractice")]),
         parts.sectionLabel(t("verbs.conjugator", { count: data().VERBS.length })),
+        levelChooser,
         el("div", { className: "card field" }, [searchInput]),
+        countLine,
         el("div", { className: "card--spaced" }, [verbList])
       ]),
       parts.buildBottomNav("home", context)

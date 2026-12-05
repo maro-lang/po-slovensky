@@ -521,16 +521,18 @@
       );
 
       const genderLine = card.g ? el("span", { className: "pill" }, [t("review.gender." + card.g)]) : null;
-      const back = el("div", { className: "flash__back", hidden: true }, [
-        el("p", { className: "flash__meaning" }, [meaningOf(card)]),
-        card.ex ? el("div", { className: "phrase-row flash__example" }, [
-          el("div", { className: "phrase-row__text" }, [
-            el("span", { className: "phrase-row__sk" }, [card.ex.sk]),
-            card.ex[lang()] ? el("span", { className: "muted small" }, [card.ex[lang()]]) : null
-          ]),
-          AppQuiz.speakButton(card.ex.sk)
-        ]) : null
-      ]);
+      // Up to three examples: the card's own one plus the two in `more` (version 0.8.2+).
+      const examples = (card.ex ? [card.ex] : []).concat(card.more || []);
+      const back = el("div", { className: "flash__back", hidden: true },
+        [el("p", { className: "flash__meaning" }, [meaningOf(card)])].concat(examples.map(function (example) {
+          return el("div", { className: "phrase-row flash__example" }, [
+            el("div", { className: "phrase-row__text" }, [
+              el("span", { className: "phrase-row__sk" }, [example.sk]),
+              example[lang()] ? el("span", { className: "muted small" }, [example[lang()]]) : null
+            ]),
+            AppQuiz.speakButton(example.sk)
+          ]);
+        })));
 
       const gradeButtons = el("div", { className: "grade-row", hidden: true }, [
         el("button", { className: "btn grade grade--again", type: "button", onClick: function () { answer("again"); } }, [t("review.again")]),

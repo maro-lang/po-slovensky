@@ -37,6 +37,7 @@
         nickname: "",
         friends: { groupCode: null }, // friends' group (stage 4)
         reviewLevel: "all", // decks used by the general review: "all", "A1", "A2" or "B1"
+        verbLevel: "all", // verbs shown in the conjugator list: "all", "A1" or "A2"
         theme: "auto" // look of the app: "auto" (like the phone), "light" or "dark" (theme.js)
       },
       progress: {

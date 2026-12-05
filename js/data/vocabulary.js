@@ -15,6 +15,10 @@
  *   icon2     -> optional second emoji, drawn small in a corner as a hint
  *                (for words with no direct picture: "lacný" = 🪙 + ⬇️)
  *   ex        -> an example sentence { sk, es, en }
+ *   more      -> two more examples in other situations [{ sk, es, en }, { … }]
+ *                (version 0.8.2+). They live in examples-a1.js, examples-a2.js…,
+ *                made from herramientas/vocabulario/ejemplos-*.txt, which call
+ *                AppData.vocabulary.addExamples() after every deck is loaded.
  *
  * Conventions: Slovak text is in fields called `sk`, so the quality-check
  * script (herramientas/check_slovak.js) can find it. A card's id is
@@ -194,5 +198,22 @@ window.AppData = window.AppData || {};
     }
   ];
 
-  window.AppData.vocabulary = { DECKS: DECKS };
+  /**
+   * Adds the extra examples of an examples-*.js file to the cards.
+   * `examplesByDeck` = { "<deck id>": { "<Slovak word>": [[sk, es, en], [sk, es, en]] } }.
+   * Unknown decks or words are skipped (the build script already reports them).
+   */
+  function addExamples(examplesByDeck) {
+    DECKS.forEach(function (deck) {
+      const forDeck = examplesByDeck[deck.id];
+      if (!forDeck) return;
+      deck.cards.forEach(function (card) {
+        const extra = forDeck[card.sk];
+        if (!extra) return;
+        card.more = extra.map(function (triple) { return { sk: triple[0], es: triple[1], en: triple[2] }; });
+      });
+    });
+  }
+
+  window.AppData.vocabulary = { DECKS: DECKS, addExamples: addExamples };
 })();
