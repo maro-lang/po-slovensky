@@ -916,3 +916,25 @@ html[data-theme="dark"] .phrase-row--hard { background: #4f430d; }
 .verb-count { margin: 6px 2px 0; }
 /* A1 / A2 label in each row: outlined, so it does not look like the aspect pill. */
 .pill--level { background: transparent; border: 1px solid var(--border); }
+
+/* ===== 24. "New version" notice (0.8.4) ===== */
+/* Fixed at the top, above every screen, until the learner taps "Update". */
+.update-notice {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 520px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.update-notice__text { flex: 1; font-size: 0.95rem; }
+.update-notice__button { flex: none; width: auto; padding: 8px 14px; }

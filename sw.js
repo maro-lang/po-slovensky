@@ -10,7 +10,8 @@
  *   - On each request, it answers from that cache first; if the file is not
  *     there, it asks the network.
  *   - When CACHE_VERSION changes, the old copy is deleted and a new one is
- *     downloaded. CHANGE CACHE_VERSION EVERY TIME ANY APP FILE CHANGES,
+ *     downloaded. The new version takes over at once; js/main.js then shows
+ *     the notice "There is a new version — Update" (reload). CHANGE CACHE_VERSION EVERY TIME ANY APP FILE CHANGES,
  *     otherwise phones keep showing the old version.
  *
  * Depends on: the files listed below. Registered by js/main.js.
@@ -18,7 +19,7 @@
 
 // ===== Configuration =====
 
-const CACHE_VERSION = "0.8.3"; // keep equal to APP_VERSION in js/main.js
+const CACHE_VERSION = "0.8.4"; // keep equal to APP_VERSION in js/main.js
 const CACHE_NAME = "po-slovensky-" + CACHE_VERSION;
 
 // Every file the app needs to work offline (paths relative to this file).

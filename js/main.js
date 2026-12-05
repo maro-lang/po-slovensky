@@ -6,7 +6,10 @@
  *   2. Reads the address after "#" (for example #/module/cases) and draws
  *      the matching screen. Using "#" addresses means the phone's back
  *      button works and no server configuration is needed.
- *   3. Registers the service worker (sw.js) so the app works offline.
+ *   3. Registers the service worker (sw.js) so the app works offline, looks
+ *      for a new published version when the app comes back to the screen
+ *      (and every 30 minutes), and shows the notice "There is a new
+ *      version — Update" when one has been installed.
  *   4. Counts the time with the app open (study-time.js) and keeps the
  *      friends' table up to date in the background (friends.js): at start,
  *      when internet comes back and when the app leaves the screen.
@@ -21,7 +24,10 @@
   // ===== Configuration =====
 
   // Shown in Settings. Keep it equal to CACHE_VERSION in sw.js.
-  const APP_VERSION = "0.8.3";
+  const APP_VERSION = "0.8.4";
+
+  // How often to ask the server for a new version while the app stays open.
+  const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
   // ===== State =====
 
@@ -179,17 +185,34 @@
     }
   }
 
-  // ===== Offline support =====
+  // ===== Offline support and new versions =====
 
   /**
    * Registers sw.js, which keeps a copy of the app on the phone.
    * Service workers only run over http(s), so this is skipped for file://.
+   *
+   * New versions: sw.js installs a new version in the background and takes
+   * over at once (skipWaiting + clients.claim), but the screen keeps running
+   * the old code until the page is reloaded. Before this notice existed,
+   * that only happened when Android closed the app completely, so the phone
+   * could stay on an old version for days. Now, when the new version takes
+   * over, a notice offers to reload.
    */
   function registerServiceWorker() {
     if (!("serviceWorker" in navigator) || window.location.protocol === "file:") return;
 
+    // A page that already had a service worker is being updated; the very
+    // first install also changes the controller, but needs no notice.
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (hadController) showUpdateNotice();
+    });
+
     navigator.serviceWorker.register("sw.js")
-      .then(function () { return navigator.serviceWorker.ready; })
+      .then(function (registration) {
+        watchForUpdates(registration);
+        return navigator.serviceWorker.ready;
+      })
       .then(function () {
         offlineReady = true;
         // Update the Settings text if that screen is open right now.
@@ -199,6 +222,42 @@
       .catch(function (error) {
         console.warn("Offline mode could not be enabled.", error);
       });
+  }
+
+  /**
+   * Asks the server for a new sw.js when the app comes back to the screen
+   * and every UPDATE_CHECK_INTERVAL_MS. (The browser only checks by itself
+   * when the app is opened from scratch.) Errors are ignored: without
+   * internet there is simply nothing new.
+   */
+  function watchForUpdates(registration) {
+    function checkNow() {
+      if (navigator.onLine === false) return;
+      registration.update().catch(function () { /* offline or server busy: try next time */ });
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkNow(); });
+    setInterval(checkNow, UPDATE_CHECK_INTERVAL_MS);
+  }
+
+  /**
+   * Shows "There is a new version — Update" at the top of the screen.
+   * The button reloads the page; the data is saved first (the app also
+   * saves on "pagehide", this is just to be sure). Only one notice at a time.
+   */
+  function showUpdateNotice() {
+    if (document.getElementById("update-notice")) return;
+    const notice = AppUI.el("div", { id: "update-notice", className: "update-notice", role: "status" }, [
+      AppUI.el("span", { className: "update-notice__text" }, [AppText.t("update.available")]),
+      AppUI.el("button", {
+        type: "button",
+        className: "btn update-notice__button",
+        onClick: function () {
+          AppStorage.save(appData);
+          window.location.reload();
+        }
+      }, [AppText.t("update.reload")])
+    ]);
+    document.body.append(notice);
   }
 
   // ===== Start =====
