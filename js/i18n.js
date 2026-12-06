@@ -683,7 +683,7 @@
     // update notice. Anything else falls back to Spanish, which the tests catch.
     sk: {
       "app.name": "Ahoj!",
-      "app.tagline": "Španielčina pre Slovákov, A1",
+      "app.tagline": "Španielčina pre Slovákov, A1 – A2",
 
       "onboarding.question": "Aký jazyk sa chcete učiť a z ktorého jazyka?",
       "onboarding.hint": "Neskôr to môžete zmeniť v Nastaveniach.",

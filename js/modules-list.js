@@ -102,7 +102,7 @@
       ready: true,
       course: "es",
       title: { es: "Španielčina", en: "Španielčina" },
-      description: { es: "Kurz španielčiny pre Slovákov · A1", en: "Kurz španielčiny pre Slovákov · A1" }
+      description: { es: "Kurz španielčiny pre Slovákov · A1 – A2", en: "Kurz španielčiny pre Slovákov · A1 – A2" }
     },
     // "Friends" stays last on purpose: the learning modules come first.
     // It belongs to both courses: the same group and chat for everyone.

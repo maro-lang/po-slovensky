@@ -55,12 +55,11 @@
 
     // --- Main page of the course ---
     "spanish.title": "Španielčina",
-    "spanish.intro": "Kurz španielčiny pre Slovákov, úroveň A1. Učíme neutrálnu latinskoamerickú španielčinu: tú a ustedes, bez vosotros. Ak sa v Španielsku používa iné slovo, je uvedené v zátvorke so skratkou „Šp.“.",
+    "spanish.intro": "Kurz španielčiny pre Slovákov, úrovne A1 a A2. Učíme neutrálnu latinskoamerickú španielčinu: tú a ustedes, bez vosotros. Ak sa v Španielsku používa iné slovo, je uvedené v zátvorke so skratkou „Šp.“.",
     "spanish.progress": "Váš pokrok",
-    "spanish.parts": "Časti kurzu",
     "spanish.lessons": "Lekcie A1",
     "spanish.lessonsSub": "{count} lekcií s frázami, gramatikou a cvičeniami",
-    "spanish.vocab": "Slovná zásoba",
+    "spanish.vocab": "Slovná zásoba A1",
     "spanish.vocabSub": "{count} slov v {decks} balíčkoch, s opakovaním",
     "spanish.pron": "Výslovnosť",
     "spanish.pronSub": "{count} tém so zvukmi a počúvaním",
@@ -68,7 +67,15 @@
     "spanish.examSub": "Cvičný test podľa DELE A1, s časom",
     "spanish.soon": "čoskoro",
     "spanish.soonTitle": "Pripravujeme",
-    "spanish.soonBody": "Túto časť kurzu pripravujeme. Medzitým môžete robiť lekcie A1.",
+    "spanish.soonBody": "Túto časť kurzu pripravujeme. Medzitým môžete robiť lekcie.",
+    // Level A2 (0.12.0)
+    "spanish.level": "Úroveň {level}",
+    "spanish.lessonsA2": "Lekcie A2",
+    "spanish.lessonsA2Sub": "{count} lekcií: minulé časy, porovnávanie, rozkazovací spôsob a budúci čas",
+    "spanish.vocabA2": "Slovná zásoba A2",
+    "spanish.vocabA2Sub": "Slová úrovne A2 s opakovaním",
+    "spanish.examA2": "Skúška A2",
+    "spanish.examA2Sub": "Cvičné testy podľa DELE A2, s časom",
     "spanish.voiceMissing": "V tomto zariadení chýba španielsky hlas, preto frázy nebudete počuť. Stiahnite si ho v nastaveniach telefónu, v časti o prevode textu na reč.",
 
     // --- Lessons ---
