@@ -49,7 +49,8 @@
     resultsKey: "exams",                                     // progress.exams[testId][partId]
     updatesLastExam: true,                                   // progress.lastExam, for the friends' table
     writingLang: "sk",                                       // language of the learner's written text
-    notice: function () { return null; }                     // optional warning at the top of the pages
+    notice: function () { return null; },                    // optional warning at the top of the pages
+    moreSoon: true                                           // "more mock tests will come" note under the list
   };
 
   let profile = SLOVAK_PROFILE;
@@ -182,7 +183,7 @@
           el("p", { className: "muted small note-inline" }, [t("exam.passNote", { percent: profile.passPercent() })])
         ]),
       ].concat(groups, [
-        el("p", { className: "muted small note" }, [t("exam.moreSoon")])
+        profile.moreSoon ? el("p", { className: "muted small note" }, [t("exam.moreSoon")]) : null
       ])),
       parts.buildBottomNav("home", context)
     );

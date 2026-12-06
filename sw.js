@@ -19,7 +19,7 @@
 
 // ===== Configuration =====
 
-const CACHE_VERSION = "0.12.3"; // keep equal to APP_VERSION in js/main.js
+const CACHE_VERSION = "0.12.4"; // keep equal to APP_VERSION in js/main.js
 const CACHE_NAME = "po-slovensky-" + CACHE_VERSION;
 
 // Every file the app needs to work offline (paths relative to this file).

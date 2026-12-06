@@ -82,7 +82,8 @@
     resultsKey: "esExams",
     updatesLastExam: false,
     writingLang: "es",
-    notice: function () { return voiceNotice(); }               // warning when the phone has no Spanish voice
+    notice: function () { return voiceNotice(); },              // warning when the phone has no Spanish voice
+    moreSoon: false                                             // the course has all its tests (0.12.4)
   };
 
   // The A2 mock tests (0.12.3): the same as A1, with their own tests, address
