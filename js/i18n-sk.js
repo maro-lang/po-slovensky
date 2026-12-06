@@ -73,7 +73,7 @@
     "spanish.lessonsA2": "Lekcie A2",
     "spanish.lessonsA2Sub": "{count} lekcií: minulé časy, porovnávanie, rozkazovací spôsob a budúci čas",
     "spanish.vocabA2": "Slovná zásoba A2",
-    "spanish.vocabA2Sub": "Slová úrovne A2 s opakovaním",
+    "spanish.vocabA2Sub": "{count} slov v {decks} balíčkoch, s opakovaním",
     "spanish.examA2": "Skúška A2",
     "spanish.examA2Sub": "Cvičné testy podľa DELE A2, s časom",
     "spanish.voiceMissing": "V tomto zariadení chýba španielsky hlas, preto frázy nebudete počuť. Stiahnite si ho v nastaveniach telefónu, v časti o prevode textu na reč.",
@@ -90,6 +90,7 @@
 
     // --- Vocabulary (0.10.1) ---
     "vocab.title": "Slovná zásoba A1",
+    "vocab.titleA2": "Slovná zásoba A2",
     "vocab.intro": "Uvidíte slovo po slovensky. Spomeňte si na španielske, potom si ho ukážte a ohodnoťte, ako ste ho vedeli: aplikácia vám slovo pripomenie práve vtedy, keď ho začnete zabúdať.",
     "vocab.reviewToday": "Opakovať dnes ({count})",
     "vocab.nothingToday": "Dnes nemáte čo opakovať. Otvorte balíček a naučte sa nové slová.",

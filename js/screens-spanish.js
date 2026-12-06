@@ -14,6 +14,7 @@
  *   lesson/<unitId>             -> one lesson: phrases, grammar, tip
  *   lesson/<unitId>/practice    -> the lesson's exercises (shared quiz)
  *   vocab/…                     -> vocabulary A1 (0.10.1, screens-spanish-vocab.js)
+ *   vocab-a2/…                  -> vocabulary A2 (0.12.1, same screens, level A2)
  *   pron/…                      -> pronunciation (0.10.2, screens-spanish-pron.js)
  *   exam/…                      -> A1 mock test (0.10.3), drawn by the shared
  *                                  exam screens (screens-exam.js) with EXAM_PROFILE
@@ -56,7 +57,7 @@
     { id: "pron", level: "A1", symbol: "ñ", titleKey: "spanish.pron", subtitleKey: "spanish.pronSub", ready: true },
     { id: "exam", level: "A1", symbol: "✓", titleKey: "spanish.exam", subtitleKey: "spanish.examSub", ready: true },
     { id: "lessons-a2", level: "A2", symbol: "A2", titleKey: "spanish.lessonsA2", subtitleKey: "spanish.lessonsA2Sub", ready: true },
-    { id: "vocab-a2", level: "A2", symbol: "abc", titleKey: "spanish.vocabA2", subtitleKey: "spanish.vocabA2Sub", ready: false },
+    { id: "vocab-a2", level: "A2", symbol: "abc", titleKey: "spanish.vocabA2", subtitleKey: "spanish.vocabA2Sub", ready: true },
     { id: "exam-a2", level: "A2", symbol: "✓", titleKey: "spanish.examA2", subtitleKey: "spanish.examA2Sub", ready: false }
   ];
 
@@ -99,18 +100,21 @@
   }
 
   /**
-   * The sections of one level of the course. A1: its lessons, the vocabulary
+   * The sections of one level of the course. A1: its lessons, its vocabulary
    * decks (0.10.1) and the pronunciation topics (0.10.2). A2: its lessons
-   * (0.12.0); A2 decks join when they are built.
+   * (0.12.0) and its vocabulary decks (0.12.1).
    */
   function courseSections(level) {
     const lessonKeys = units(level).map(sectionKey);
-    if (level !== "A1") return lessonKeys;
-    const decks = AppData.spanish.DECKS || [];
+    const deckKeys = levelDecks(level).map(function (deck) { return "es-deck:" + deck.id; });
+    if (level !== "A1") return lessonKeys.concat(deckKeys);
     const sounds = AppData.spanish.PRONUNCIATION || [];
-    return lessonKeys
-      .concat(decks.map(function (deck) { return "es-deck:" + deck.id; }))
-      .concat(sounds.map(function (topic) { return "es-pron:" + topic.id; }));
+    return lessonKeys.concat(deckKeys).concat(sounds.map(function (topic) { return "es-pron:" + topic.id; }));
+  }
+
+  /** The vocabulary decks of one level. */
+  function levelDecks(level) {
+    return (AppData.spanish.DECKS || []).filter(function (deck) { return deck.level === level; });
   }
 
   /**
@@ -164,9 +168,9 @@
     const data = context.getData();
     /** One row of the list of parts. */
     function partRow(part) {
-      const decks = AppData.spanish.DECKS || [];
+      const decks = levelDecks(part.level);
       const fillIns = part.id === "lessons" || part.id === "lessons-a2" ? { count: units(part.level).length }
-        : part.id === "vocab" ? { count: decks.reduce(function (sum, deck) { return sum + deck.cards.length; }, 0), decks: decks.length }
+        : part.id === "vocab" || part.id === "vocab-a2" ? { count: decks.reduce(function (sum, deck) { return sum + deck.cards.length; }, 0), decks: decks.length }
         : part.id === "pron" ? { count: (AppData.spanish.PRONUNCIATION || []).length }
         : null;
       const subtitle = t(part.subtitleKey, fillIns);
@@ -355,7 +359,8 @@
 
     if (page === "lessons") { lessonListPage(container, context, "A1"); return; }
     if (page === "lessons-a2") { lessonListPage(container, context, "A2"); return; }
-    if (page === "vocab" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1)); return; }
+    if (page === "vocab" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1), "A1"); return; }
+    if (page === "vocab-a2" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1), "A2"); return; }
     if (page === "pron" && window.AppSpanishPron) { AppSpanishPron.route(container, context, subParts.slice(1)); return; }
     if (page === "exam" && window.AppExamEngine) { AppExamEngine.route(container, context, subParts.slice(1), EXAM_PROFILE); return; }
 

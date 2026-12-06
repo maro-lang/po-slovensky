@@ -1,8 +1,13 @@
 /*
- * screens-spanish-vocab.js — A1 vocabulary of the Spanish course for Slovak
- * speakers (version 0.10.1): flashcards with spaced repetition.
+ * screens-spanish-vocab.js — Vocabulary of the Spanish course for Slovak
+ * speakers (A1 since version 0.10.1, A2 since 0.12.1): flashcards with
+ * spaced repetition.
  *
- * Addresses (after #/module/spanish/vocab, handed over by screens-spanish.js):
+ * Levels: the same screens serve both levels. screens-spanish.js hands over
+ * #/module/spanish/vocab/… with level A1 and #/module/spanish/vocab-a2/…
+ * with level A2; each level shows only its own decks.
+ *
+ * Addresses (after #/module/spanish/vocab or vocab-a2):
  *   (nothing)              -> "review today" button and the list of decks
  *   deck/<deckId>          -> one deck: its words, tap to hear the Spanish
  *   session                -> today's review: due cards of every deck + a few new ones
@@ -23,7 +28,7 @@
  *   completed["es-deck:<deckId>"]     -> a deck whose cards have all been reviewed
  *
  * Every text is Slovak (AppTextSk). Depends on: data/spanish-vocabulary-a1.js
- * (AppData.spanish.DECKS), i18n-sk.js, ui.js, speech.js, srs.js (AppSRS),
+ * and data/spanish-vocabulary-a2.js (AppData.spanish.DECKS), i18n-sk.js, ui.js, speech.js, srs.js (AppSRS),
  * screens-spanish.js (AppSpanishCourse.voiceNotice),
  * screens.js (AppScreens.parts), screens-review.js (AppReview.picture),
  * quiz.js (AppQuiz.shuffled) and progress.js (AppProgress).
@@ -42,12 +47,22 @@
   const NEW_CARDS_PER_DAY = 10;
   // Points per answer, the same as the Slovak review.
   const POINTS = { known: 5, hard: 2, again: 0 };
-  const BASE_ROUTE = "module/spanish/vocab";
+  // Address of the vocabulary of each level.
+  const LEVEL_ROUTES = { A1: "module/spanish/vocab", A2: "module/spanish/vocab-a2" };
+
+  // The level being shown; set by route() each time a vocabulary page opens.
+  let currentLevel = "A1";
+
+  /** Address of the deck list of the level being shown. */
+  function baseRoute() {
+    return LEVEL_ROUTES[currentLevel];
+  }
 
   // ===== Helpers =====
 
+  /** The decks of the level being shown. */
   function decks() {
-    return AppData.spanish.DECKS || [];
+    return (AppData.spanish.DECKS || []).filter(function (deck) { return deck.level === currentLevel; });
   }
 
   function findDeck(deckId) {
@@ -130,7 +145,7 @@
         el("button", {
           className: "list-row" + AppProgress.doneClass(data, deckSection(deck)),
           "data-es-deck": deck.id,
-          onClick: function () { context.navigate(BASE_ROUTE + "/deck/" + deck.id); }
+          onClick: function () { context.navigate(baseRoute() + "/deck/" + deck.id); }
         }, [
           AppReview.picture(deck.icon, deck.title.sk, "pic--small"),
           el("span", { className: "list-row__text" }, [
@@ -143,7 +158,7 @@
     });
 
     container.append(
-      parts.buildHeader(t("vocab.title"), "module/spanish", context),
+      parts.buildHeader(t(currentLevel === "A2" ? "vocab.titleA2" : "vocab.title"), "module/spanish", context),
       el("section", { className: "content", lang: "sk" }, [
         AppSpanishCourse.voiceNotice(),
         el("p", { className: "muted" }, [t("vocab.intro")]),
@@ -151,7 +166,7 @@
           className: "btn btn--block",
           "data-es-review": String(todayQueue.length),
           disabled: todayQueue.length ? null : "disabled",
-          onClick: function () { context.navigate(BASE_ROUTE + "/session"); }
+          onClick: function () { context.navigate(baseRoute() + "/session"); }
         }, [icon("play"), t("vocab.reviewToday", { count: todayQueue.length })]),
         el("p", { className: "muted small note" }, [t("vocab.newLimit", { count: newCardsLeftToday(data), limit: NEW_CARDS_PER_DAY })]),
         parts.sectionLabel(t("vocab.decks")),
@@ -188,12 +203,12 @@
     });
 
     container.append(
-      parts.buildHeader(deck.title.sk, BASE_ROUTE, context),
+      parts.buildHeader(deck.title.sk, baseRoute(), context),
       el("section", { className: "content", lang: "sk" }, [
         el("p", { className: "muted", "data-es-deck-stats": "" }, [t("vocab.stats", stats)]),
         el("button", {
           className: "btn btn--block",
-          onClick: function () { context.navigate(BASE_ROUTE + "/session/" + deck.id + (somethingPending ? "" : "/all")); }
+          onClick: function () { context.navigate(baseRoute() + "/session/" + deck.id + (somethingPending ? "" : "/all")); }
         }, [icon("play"), t(somethingPending ? "vocab.study" : "vocab.studyAll")]),
         parts.sectionLabel(t("vocab.cards")),
         el("ul", { className: "card list" }, cardRows)
@@ -211,7 +226,7 @@
     const queue = deck
       ? (practiceAll ? allCardsShuffled([deck]) : AppSRS.buildSession([deck], data, true))
       : generalSession(data);
-    const backRoute = deck ? BASE_ROUTE + "/deck/" + deck.id : BASE_ROUTE;
+    const backRoute = deck ? baseRoute() + "/deck/" + deck.id : baseRoute();
 
     const body = el("section", { className: "content", lang: "sk" });
     container.append(parts.buildHeader(t("vocab.sessionTitle"), backRoute, context), body, parts.buildBottomNav("home", context));
@@ -326,7 +341,8 @@
 
   // ===== Router (called by screens-spanish.js) =====
 
-  function route(container, context, subParts) {
+  function route(container, context, subParts, level) {
+    currentLevel = level === "A2" ? "A2" : "A1";
     const page = subParts[0];
     if (page === "deck") {
       const deck = findDeck(subParts[1]);
