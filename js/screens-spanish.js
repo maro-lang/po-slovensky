@@ -1,0 +1,319 @@
+/*
+ * screens-spanish.js — Spanish course for Slovak speakers (module "spanish",
+ * version 0.10.0).
+ *
+ * Every text of these screens is Slovak (AppTextSk), whatever the app's base
+ * language is: the course is for people who speak Slovak. The header and the
+ * bottom bar are shared with the rest of the app and stay in the base language.
+ * Spanish phrases are read aloud with a Spanish voice (AppSpeech.speakSpanish).
+ *
+ * Addresses (after #/module/spanish):
+ *   (nothing)                   -> main page: progress bar and the course parts
+ *   lessons                     -> list of the A1 lessons
+ *   lesson/<unitId>             -> one lesson: phrases, grammar, tip
+ *   lesson/<unitId>/practice    -> the lesson's exercises (shared quiz)
+ *   vocab | pron | exam         -> parts still to come ("Pripravujeme" page)
+ *
+ * Progress: each lesson is a section "es-lesson:<unitId>" in
+ * progress.completed (marked with the button or by swiping every exercise as
+ * understood). The course has its own A1 bar; the Slovak A1/A2/B1 bars on the
+ * home screen do not count these sections (see progress.js).
+ *
+ * Depends on: data/spanish-lessons-a1.js (AppData.spanish), i18n-sk.js
+ * (AppTextSk), ui.js, speech.js, screens.js (AppScreens.parts), quiz.js,
+ * exercise-marks.js (AppMarks) and progress.js (AppProgress).
+ */
+
+(function () {
+  "use strict";
+
+  const el = AppUI.el;
+  const icon = AppUI.icon;
+  const t = AppTextSk.t;
+
+  // ===== Configuration =====
+
+  // The parts of the course on the main page. `ready` parts open their own
+  // page; the others show "Pripravujeme" (coming soon) until their stage is built.
+  const PARTS = [
+    { id: "lessons", symbol: "A1", titleKey: "spanish.lessons", subtitleKey: "spanish.lessonsSub", ready: true },
+    { id: "vocab", symbol: "abc", titleKey: "spanish.vocab", subtitleKey: "spanish.vocabSub", ready: false },
+    { id: "pron", symbol: "ñ", titleKey: "spanish.pron", subtitleKey: "spanish.pronSub", ready: false },
+    { id: "exam", symbol: "✓", titleKey: "spanish.exam", subtitleKey: "spanish.examSub", ready: false }
+  ];
+
+  // ===== Helpers =====
+
+  function units() {
+    return AppData.spanish.UNITS;
+  }
+
+  function findUnit(unitId) {
+    return units().find(function (unit) { return unit.id === unitId; });
+  }
+
+  function sectionKey(unit) {
+    return "es-lesson:" + unit.id;
+  }
+
+  /** All sections of the course (for now, its lessons). Later stages add decks, sounds… */
+  function courseSections() {
+    return units().map(sectionKey);
+  }
+
+  /** { done, total, percent } of the course, from the sections marked as completed. */
+  function courseStats(data) {
+    const sections = courseSections();
+    const done = sections.filter(function (key) { return AppProgress.isCompleted(data, key); }).length;
+    return { done: done, total: sections.length, percent: sections.length ? Math.round((done / sections.length) * 100) : null };
+  }
+
+  /** A row in a list of phrases: Spanish on top, Slovak below; tapping it reads the Spanish. */
+  function phraseRow(phrase) {
+    return el("li", {}, [
+      el("button", { className: "phrase-row phrase-row--button", type: "button", onClick: function () { AppSpeech.speakSpanish(phrase.es); } }, [
+        el("span", { className: "phrase-row__text" }, [
+          el("span", { className: "phrase-row__sk", lang: "es" }, [phrase.es]),
+          el("span", { className: "muted small", lang: "sk" }, [phrase.sk])
+        ]),
+        el("span", { className: "speak-btn", "aria-hidden": "true" }, [icon("speaker")])
+      ])
+    ]);
+  }
+
+  /**
+   * Place for the warning shown when the phone has no Spanish voice (the
+   * phrases would be silent). The voice list can load a moment after the
+   * screen is drawn, so the place is filled now and again when it loads
+   * (see the listener at the end of this file).
+   */
+  function voiceNotice() {
+    const slot = el("div", { "data-es-voice-slot": "" });
+    fillVoiceSlot(slot);
+    return slot;
+  }
+
+  /** Shows or hides the warning inside one place made by voiceNotice(). */
+  function fillVoiceSlot(slot) {
+    const status = AppSpeech.getSpanishStatus();
+    const missing = status === "no-voice" || status === "unsupported";
+    slot.replaceChildren(missing
+      ? el("p", { className: "notice", lang: "sk", "data-es-voice": status }, [t("spanish.voiceMissing")])
+      : "");
+  }
+
+  // ===== Main page =====
+
+  function mainPage(container, context) {
+    const parts = AppScreens.parts;
+    const data = context.getData();
+    const stats = courseStats(data);
+
+    const partRows = PARTS.map(function (part) {
+      const subtitle = part.id === "lessons" ? t(part.subtitleKey, { count: units().length }) : t(part.subtitleKey);
+      return el("li", {}, [
+        el("button", { className: "list-row", "data-es-part": part.id, onClick: function () { context.navigate("module/spanish/" + part.id); } }, [
+          el("span", { className: "chip", "aria-hidden": "true" }, [part.symbol]),
+          el("span", { className: "list-row__text" }, [
+            el("span", { className: "list-row__title" }, [t(part.titleKey)]),
+            el("span", { className: "list-row__subtitle" }, [subtitle])
+          ]),
+          part.ready ? null : el("span", { className: "pill" }, [t("spanish.soon")]),
+          el("span", { className: "list-row__chevron" }, [icon("chevronRight")])
+        ])
+      ]);
+    });
+
+    const detail = stats.percent + " % (" + stats.done + "/" + stats.total + ")";
+    container.append(
+      parts.buildHeader(t("spanish.title"), "home", context),
+      el("section", { className: "content", lang: "sk" }, [
+        el("p", { className: "muted" }, [t("spanish.intro")]),
+        voiceNotice(),
+        parts.sectionLabel(t("spanish.progress")),
+        el("div", { className: "card field", "data-es-progress": String(stats.done) }, [
+          el("div", { className: "level-bars" }, [AppProgress.bar("A1", stats.percent, detail)])
+        ]),
+        parts.sectionLabel(t("spanish.parts")),
+        el("ul", { className: "card list" }, partRows)
+      ]),
+      parts.buildBottomNav("home", context)
+    );
+  }
+
+  // ===== "Coming soon" page for the parts still to build =====
+
+  function soonPage(container, context, part) {
+    const parts = AppScreens.parts;
+    container.append(
+      parts.buildHeader(t(part.titleKey), "module/spanish", context),
+      el("section", { className: "content module-page", lang: "sk" }, [
+        el("div", { className: "chip chip--large", "aria-hidden": "true" }, [part.symbol]),
+        el("h2", {}, [t("spanish.soonTitle")]),
+        el("p", {}, [t("spanish.soonBody")]),
+        el("button", { className: "btn btn--block", onClick: function () { context.navigate("module/spanish/lessons"); } }, [icon("play"), t("spanish.lessons")])
+      ]),
+      parts.buildBottomNav("home", context)
+    );
+  }
+
+  // ===== Lesson list =====
+
+  function lessonListPage(container, context) {
+    const parts = AppScreens.parts;
+    const data = context.getData();
+
+    const rows = units().map(function (unit) {
+      const best = context.getBestResult("es-lesson-" + unit.id);
+      const understood = AppMarks.shortCount(data, sectionKey(unit), t);
+      const subtitle = unit.title.sk
+        + (best ? " · " + t("common.bestScore", { correct: best.correct, total: best.total }) : "")
+        + (understood ? " · " + understood : "");
+      return el("li", {}, [
+        el("button", {
+          className: "list-row" + AppProgress.doneClass(data, sectionKey(unit)),
+          "data-es-unit": unit.id,
+          onClick: function () { context.navigate("module/spanish/lesson/" + unit.id); }
+        }, [
+          el("span", { className: "chip" + (best ? " chip--done" : "") }, [String(unit.number)]),
+          el("span", { className: "list-row__text" }, [
+            el("span", { className: "list-row__title", lang: "es" }, [unit.title.es]),
+            el("span", { className: "list-row__subtitle" }, [subtitle])
+          ]),
+          el("span", { className: "list-row__chevron" }, [icon("chevronRight")])
+        ])
+      ]);
+    });
+
+    container.append(
+      parts.buildHeader(t("spanish.lessons"), "module/spanish", context),
+      el("section", { className: "content", lang: "sk" }, [
+        voiceNotice(),
+        el("ul", { className: "card list" }, rows),
+        el("p", { className: "muted small note" }, [t("spanish.lessonsHint")])
+      ]),
+      parts.buildBottomNav("home", context)
+    );
+  }
+
+  // ===== One lesson =====
+
+  function lessonPage(container, context, unit) {
+    const parts = AppScreens.parts;
+
+    const content = [
+      el("p", { className: "muted" }, [unit.intro.sk]),
+      parts.sectionLabel(t("spanish.phrases")),
+      el("ul", { className: "card list" }, unit.phrases.map(phraseRow))
+    ];
+
+    if (unit.grammar) {
+      content.push(
+        parts.sectionLabel(unit.grammar.title.sk),
+        el("div", { className: "card" }, [el("table", { className: "table" }, [
+          el("tbody", {}, unit.grammar.rows.map(function (row) {
+            return el("tr", { onClick: function () { AppSpeech.speakSpanish(row.es); } }, [
+              el("td", { className: "sk-cell", lang: "es" }, [row.es]),
+              el("td", { className: "muted" }, [row.sk])
+            ]);
+          }))
+        ])])
+      );
+    }
+
+    if (unit.note) {
+      content.push(parts.sectionLabel(t("spanish.tip")), el("div", { className: "card field" }, [el("p", {}, [unit.note.sk])]));
+    }
+
+    content.push(el("button", {
+      className: "btn btn--block",
+      onClick: function () { context.navigate("module/spanish/lesson/" + unit.id + "/practice"); }
+    }, [icon("play"), t("spanish.practice")]));
+    content.push(AppMarks.countLine(context.getData(), sectionKey(unit), t));
+    content.push(AppProgress.completeButton(context, sectionKey(unit), null, t));
+
+    container.append(
+      parts.buildHeader(t("spanish.unit", { n: unit.number }) + " · " + unit.title.es, "module/spanish/lessons", context),
+      el("section", { className: "content", lang: "sk" }, [voiceNotice()].concat(content)),
+      parts.buildBottomNav("home", context)
+    );
+  }
+
+  // ===== Practice =====
+
+  /**
+   * Turns a lesson's exercises into quiz questions. The quiz's fields named
+   * "sk…" hold the language being learned, here Spanish (see quiz.js).
+   */
+  function buildQuestions(unit) {
+    return unit.exercises.map(function (exercise, index) {
+      const question = { answerIndex: exercise.answer, markKey: AppMarks.exerciseKey(sectionKey(unit), index) };
+
+      if (exercise.type === "meaning") {
+        question.prompt = t("spanish.whatMeans");
+        question.skText = exercise.es;
+        question.options = exercise.options;
+        question.afterAnswer = { sk: exercise.es, text: exercise.options[exercise.answer] };
+      } else if (exercise.type === "listen") {
+        question.prompt = t("spanish.listenChoose");
+        question.audioText = exercise.es;
+        question.options = exercise.options;
+        question.afterAnswer = { sk: exercise.es, text: exercise.options[exercise.answer] };
+      } else if (exercise.type === "fill") {
+        question.prompt = t("spanish.complete");
+        question.skText = exercise.es;
+        question.options = exercise.options;
+        question.slovakOptions = true; // the options are in the language being learned
+        question.afterAnswer = { sk: exercise.es.replace("___", exercise.options[exercise.answer]), text: "" };
+      } else {
+        // "say": a Slovak prompt, Spanish options.
+        question.prompt = exercise.prompt.sk;
+        question.options = exercise.options;
+        question.slovakOptions = true;
+        question.afterAnswer = { sk: exercise.options[exercise.answer], text: "" };
+      }
+      return question;
+    });
+  }
+
+  // ===== Router for this module =====
+
+  function route(container, context, subParts) {
+    const page = subParts[0];
+
+    if (page === "lessons") { lessonListPage(container, context); return; }
+
+    if (page === "lesson") {
+      const unit = findUnit(subParts[1]);
+      if (unit && subParts[2] === "practice") {
+        AppQuiz.start(container, context, {
+          title: unit.title.es,
+          backRoute: "module/spanish/lesson/" + unit.id,
+          resultKey: "es-lesson-" + unit.id,
+          sectionKey: sectionKey(unit),
+          questions: buildQuestions(unit),
+          text: t,
+          speak: AppSpeech.speakSpanish
+        });
+        return;
+      }
+      if (unit) { lessonPage(container, context, unit); return; }
+    }
+
+    const part = PARTS.find(function (item) { return item.id === page; });
+    if (part && !part.ready) { soonPage(container, context, part); return; }
+
+    mainPage(container, context);
+  }
+
+  window.AppModuleScreens = window.AppModuleScreens || {};
+  window.AppModuleScreens.spanish = route;
+
+  // When the voice list finishes loading, update the warning on the screen shown now.
+  AppSpeech.onStatusChange(function () {
+    document.querySelectorAll("[data-es-voice-slot]").forEach(fillVoiceSlot);
+  });
+
+  // Shared with the tests.
+  window.AppSpanishCourse = { courseStats: courseStats, buildQuestions: buildQuestions };
+})();

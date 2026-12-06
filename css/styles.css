@@ -647,6 +647,8 @@ html[data-theme="dark"] .grade--known { background: #0f2e1b; color: #a7f3c0; }
 /* Conjugation tables: person | form | speaker. */
 .conjugation tr { cursor: pointer; }
 .conjugation__person { width: 5.5em; }
+/* Meaning of the form in the base language, under the Slovak form (0.10.0). */
+.conjugation__meaning { display: block; font-weight: 400; font-size: 0.85em; color: var(--text-muted); margin-top: 2px; }
 .conjugation__speak { width: 48px; padding-right: 10px; }
 .conjugation .speak-btn { width: 32px; height: 32px; }
 .conjugation .speak-btn .icon { width: 17px; height: 17px; }

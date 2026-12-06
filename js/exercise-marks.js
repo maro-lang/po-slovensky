@@ -11,6 +11,8 @@
  *   verbs:<topicId>#<n>      -> written exercise n of a verb topic
  *   casetopic:<topicId>#<n>  -> exercise n of a case topic (adjectives,
  *                               pronouns… in AppData.cases.TOPICS, 0.9.0)
+ *   es-lesson:<unitId>#<n>   -> exercise n of a Spanish-course lesson
+ *                               (AppData.spanish.UNITS, 0.10.0)
  * The verb drills made at random from the tables change every time, so they
  * cannot be marked.
  *
@@ -70,6 +72,9 @@
     } else if (kind === "casetopic" && AppData.cases.TOPICS) {
       const caseTopic = AppData.cases.TOPICS.find(function (item) { return item.id === id; });
       count = caseTopic ? caseTopic.exercises.length : 0;
+    } else if (kind === "es-lesson" && AppData.spanish) {
+      const spanishUnit = AppData.spanish.UNITS.find(function (item) { return item.id === id; });
+      count = spanishUnit ? spanishUnit.exercises.length : 0;
     } else if (kind === "case") {
       // Case sentences are numbered in the shared list, not per case.
       const keys = [];
@@ -137,20 +142,23 @@
 
   // ===== Building blocks for the screens =====
 
-  /** "Ejercicios entendidos: 5 de 8" for a section page; null if the section has nothing to mark. */
-  function countLine(data, sectionKey) {
+  /**
+   * "Ejercicios entendidos: 5 de 8" for a section page; null if the section has nothing to mark.
+   * `textFn` (optional) is where the text comes from, e.g. AppTextSk.t in the Spanish course.
+   */
+  function countLine(data, sectionKey, textFn) {
     const stats = count(data, sectionKey);
     if (!stats.total) return null;
     return el("p", { className: "muted small marks-count", "data-marks": sectionKey }, [
-      t("marks.count", { done: stats.done, total: stats.total })
+      (textFn || t)("marks.count", { done: stats.done, total: stats.total })
     ]);
   }
 
-  /** Short text for a list row subtitle ("5/8 entendidos"); "" while nothing is marked. */
-  function shortCount(data, sectionKey) {
+  /** Short text for a list row subtitle ("5/8 entendidos"); "" while nothing is marked. `textFn` as above. */
+  function shortCount(data, sectionKey, textFn) {
     const stats = count(data, sectionKey);
     if (!stats.total || !stats.done) return "";
-    return t("marks.short", { done: stats.done, total: stats.total });
+    return (textFn || t)("marks.short", { done: stats.done, total: stats.total });
   }
 
   window.AppMarks = {

@@ -7,6 +7,8 @@
  *   case:<caseId>        -> the 6 cases of the case workshop (A1)
  *   casetopic:<topicId>  -> the 5 case topics added in 0.9.0 (A2)
  *   pron:<sectionId>     -> the 8 pronunciation sections (A1)
+ * The Spanish course (es-lesson:<unitId>, 0.10.0) is left out on purpose:
+ * these bars measure Slovak; the course shows its own bar (screens-spanish.js).
  *   verbs:<topicId>      -> the 6 verb topics (A2)
  *   real:<situationId>   -> the 8 real-life situations in Bratislava (B1)
  *   deck:<deckId>        -> every built-in flashcard deck (its `level` field)
@@ -103,14 +105,17 @@
    * Each change is saved and sent to the friends' table.
    * onChange (optional) is called with true/false after each tap, so a
    * screen can update the look of the section (for example its outline).
+   * textFn (optional) is where the button's text comes from (AppTextSk.t in
+   * the Spanish course); the default is the base language.
    */
-  function completeButton(context, key, onChange) {
+  function completeButton(context, key, onChange, textFn) {
+    const tx = textFn || t;
     const button = el("button", { type: "button", "data-complete": key });
 
     function draw() {
       const done = isCompleted(context.getData(), key);
       button.className = "btn btn--block complete-btn" + (done ? " complete-btn--done" : " btn--secondary");
-      button.textContent = done ? t("progress.completed") : t("progress.markCompleted");
+      button.textContent = done ? tx("progress.completed") : tx("progress.markCompleted");
       button.setAttribute("aria-pressed", done ? "true" : "false");
     }
 

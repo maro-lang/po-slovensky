@@ -275,6 +275,7 @@
       "verbs.pastFem": "Pasado (mujer)",
       "verbs.future": "Futuro",
       "verbs.imperative": "Imperativo",
+      "verbs.meaningNote": "Debajo de cada forma está su traducción. En el pasado se sigue el aspecto: un verbo imperfectivo se traduce con el pretérito imperfecto (robil som → hacía) y uno perfectivo con el indefinido (urobil som → hice). La fila «vy» se traduce con ustedes.",
 
       "exam.title": "Modo examen",
       "exam.realTitle": "Cómo es el examen A2 real",
@@ -594,6 +595,7 @@
       "verbs.pastFem": "Past (woman)",
       "verbs.future": "Future",
       "verbs.imperative": "Imperative",
+      "verbs.meaningNote": "Under each form is its meaning in English. English uses the simple past for both aspects: robil som and urobil som are both «I did».",
 
       "exam.title": "Exam mode",
       "exam.realTitle": "What the real A2 exam is like",

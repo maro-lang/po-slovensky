@@ -17,8 +17,16 @@
  *       afterAnswer: { sk: "Idem do mesta.", text: "Voy a la ciudad." }, // optional
  *       markKey: "case:gen#4"       // optional: the exercise can be swiped to mark it "understood"
  *     } ],
- *     sectionKey: "case:gen"        // optional: show "Exercises understood: x of y" at the end
+ *     sectionKey: "case:gen",       // optional: show "Exercises understood: x of y" at the end
+ *     text: AppTextSk.t,            // optional: where the quiz's own texts come from
+ *                                   //   (default AppText.t, the base language)
+ *     speak: AppSpeech.speakSpanish // optional: how texts are read aloud
+ *                                   //   (default AppSpeech.speak, Slovak)
  *   })
+ * `text` and `speak` were added in 0.10.0 for the Spanish course, whose
+ * screens are in Slovak and whose phrases are Spanish. The field names
+ * skText / slovakOptions / afterAnswer.sk then hold Spanish text: they mean
+ * "the text being learned".
  *
  * Every right answer is worth POINTS_PER_ANSWER points, given at the end.
  *
@@ -65,15 +73,19 @@
     return copy;
   }
 
-  /** A round button that reads a Slovak text aloud. */
-  function speakButton(skText, extraClass) {
+  /**
+   * A round button that reads a text aloud: Slovak by default, or with
+   * `speakFn` (for example AppSpeech.speakSpanish) and its label `labelText`.
+   */
+  function speakButton(skText, extraClass, speakFn, labelText) {
+    const say = speakFn || AppSpeech.speak;
     return el("button", {
       className: "speak-btn" + (extraClass ? " " + extraClass : ""),
       type: "button",
-      "aria-label": t("common.listen"),
+      "aria-label": labelText || t("common.listen"),
       onClick: function (event) {
         event.stopPropagation(); // do not trigger the row or option behind it
-        AppSpeech.speak(skText);
+        say(skText);
       }
     }, [icon("speaker")]);
   }
@@ -167,6 +179,8 @@
   /** Starts a quiz: shows the questions one by one, then the result. */
   function start(container, context, settings) {
     const parts = AppScreens.parts;
+    const tx = settings.text || t;                  // texts of the quiz itself
+    const say = settings.speak || AppSpeech.speak;  // reads the learned language aloud
 
     // Shuffle the question order, and the options inside each question,
     // remembering where the right answer ends up.
@@ -200,7 +214,7 @@
         el("div", { className: "quiz__progress", role: "progressbar", "aria-valuenow": String(percent), "aria-valuemin": "0", "aria-valuemax": "100" }, [
           el("div", { className: "quiz__progress-fill", style: "width:" + percent + "%" })
         ]),
-        el("p", { className: "muted small" }, [t("common.question", { n: currentIndex + 1, total: questions.length })])
+        el("p", { className: "muted small" }, [tx("common.question", { n: currentIndex + 1, total: questions.length })])
       );
 
       // The prompt: instruction, Slovak text and/or a listen button.
@@ -211,8 +225,8 @@
         promptCard.append(el("button", {
           className: "btn quiz__listen",
           type: "button",
-          onClick: function () { AppSpeech.speak(question.audioText); }
-        }, [icon("play"), t("common.listen")]));
+          onClick: function () { say(question.audioText); }
+        }, [icon("play"), tx("common.listen")]));
       }
       if (question.skText) {
         promptCard.append(el("p", { className: "sk-text" }, [question.skText]));
@@ -223,12 +237,12 @@
       if (question.markKey) {
         const hint = el("p", { className: "muted small swipe-hint", "aria-live": "polite" });
         const drawHint = function () {
-          hint.textContent = AppMarks.isMarked(context.getData(), question.markKey) ? t("marks.hintMarked") : t("marks.hint");
+          hint.textContent = AppMarks.isMarked(context.getData(), question.markKey) ? tx("marks.hintMarked") : tx("marks.hint");
         };
         makeSwipeable(promptCard,
           function () { return AppMarks.isMarked(context.getData(), question.markKey); },
           function (marked) { AppMarks.setMarked(context, question.markKey, marked); drawHint(); });
-        promptCard.setAttribute("aria-label", t("marks.boxLabel"));
+        promptCard.setAttribute("aria-label", tx("marks.boxLabel"));
         promptCard.dataset.markKey = question.markKey; // lets tests (and debugging) find the exercise
         drawHint();
         body.append(hint);
@@ -245,7 +259,7 @@
       });
       body.append(el("div", { className: "quiz__options" }, optionButtons), feedbackArea);
 
-      if (question.audioText) AppSpeech.speak(question.audioText); // play once on arrival
+      if (question.audioText) say(question.audioText); // play once on arrival
 
       /** Marks the chosen option, shows the explanation and the "Next" button. */
       function answer(chosenIndex) {
@@ -260,8 +274,8 @@
 
         const rightText = question.options[question.answerIndex];
         const verdict = isRight
-          ? t("common.correct")
-          : t("common.incorrect", { answer: rightText });
+          ? tx("common.correct")
+          : tx("common.incorrect", { answer: rightText });
 
         const feedback = el("div", { className: "card quiz__explanation " + (isRight ? "is-right" : "is-wrong") }, [
           el("p", { className: "quiz__verdict" }, [verdict])
@@ -272,9 +286,9 @@
               el("span", { className: "phrase-row__sk" }, [question.afterAnswer.sk]),
               el("span", { className: "muted small" }, [question.afterAnswer.text])
             ]),
-            speakButton(question.afterAnswer.sk)
+            speakButton(question.afterAnswer.sk, null, say, tx("common.listen"))
           ]));
-          AppSpeech.speak(question.afterAnswer.sk);
+          say(question.afterAnswer.sk);
         }
 
         const isLast = currentIndex === questions.length - 1;
@@ -290,7 +304,7 @@
               window.scrollTo(0, 0);
             }
           }
-        }, [isLast ? t("common.finish") : t("common.next")]));
+        }, [isLast ? tx("common.finish") : tx("common.next")]));
 
         feedbackArea.append(feedback);
         feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -310,15 +324,15 @@
 
       body.replaceChildren(
         el("div", { className: "card quiz__result" }, [
-          el("p", { className: "quiz__score" }, [t("common.score", { correct: correctCount, total: questions.length })]),
-          el("p", { className: "quiz__points" }, [t("common.pointsEarned", { points: points })]),
+          el("p", { className: "quiz__score" }, [tx("common.score", { correct: correctCount, total: questions.length })]),
+          el("p", { className: "quiz__points" }, [tx("common.pointsEarned", { points: points })]),
           // How many exercises of the section are understood, and whether it is now complete.
-          settings.sectionKey ? AppMarks.countLine(context.getData(), settings.sectionKey) : null,
+          settings.sectionKey ? AppMarks.countLine(context.getData(), settings.sectionKey, tx) : null,
           settings.sectionKey && allUnderstood(settings.sectionKey)
-            ? el("p", { className: "notice notice--info marks-complete" }, [t("marks.sectionComplete")]) : null,
+            ? el("p", { className: "notice notice--info marks-complete" }, [tx("marks.sectionComplete")]) : null,
           el("div", { className: "button-row" }, [
-            el("button", { className: "btn btn--secondary", type: "button", onClick: function () { context.navigate(settings.backRoute); } }, [t("common.back")]),
-            el("button", { className: "btn", type: "button", onClick: function () { context.rerender(); } }, [t("common.retry")])
+            el("button", { className: "btn btn--secondary", type: "button", onClick: function () { context.navigate(settings.backRoute); } }, [tx("common.back")]),
+            el("button", { className: "btn", type: "button", onClick: function () { context.rerender(); } }, [tx("common.retry")])
           ])
         ])
       );

@@ -8,9 +8,12 @@
  *   stage    -> stage of the plan in which the module is built
  *   title / description -> texts in Spanish (es) and English (en)
  *
+ * The order of ALL is the order on the home screen; "friends" is always last.
+ *
  * Depends on: nothing. When a module is built, its `stage` stays as a
  * record and `ready` becomes true (stage 2: lessons, cases, pronunciation; stage 3: review; stage 4: friends;
- * stage 5: verbs, A2 lessons and the exam; stage 6: B1 lessons, real-life Slovak).
+ * stage 5: verbs, A2 lessons and the exam; stage 6: B1 lessons, real-life Slovak;
+ * stage 7: the Spanish course for Slovak speakers, 0.10.0).
  *
  * The stages follow the plan in caracteristicas-v1.md (one folder up).
  */
@@ -56,15 +59,6 @@
       description: { es: "Tarjetas con imágenes", en: "Cards with pictures" }
     },
     {
-      id: "friends",
-      symbol: "★",
-      colorKey: "amber",
-      stage: 4,
-      ready: true,
-      title: { es: "Amigos", en: "Friends" },
-      description: { es: "Progreso del grupo y chat", en: "Group progress and chat" }
-    },
-    {
       id: "verbs",
       symbol: "ísť",
       colorKey: "coral",
@@ -90,6 +84,27 @@
       ready: true,
       title: { es: "Eslovaco real", en: "Real-life Slovak" },
       description: { es: "Escenas de Bratislava con diálogos", en: "Bratislava scenes with dialogues" }
+    },
+    {
+      // Spanish course for Slovak speakers (0.10.0): its screens are in Slovak,
+      // so its card is written in Slovak in both base languages.
+      id: "spanish",
+      symbol: "ES",
+      colorKey: "amber",
+      stage: 7,
+      ready: true,
+      title: { es: "Španielčina", en: "Španielčina" },
+      description: { es: "Kurz španielčiny pre Slovákov · A1", en: "Kurz španielčiny pre Slovákov · A1" }
+    },
+    // "Friends" stays last on purpose: the learning modules come first.
+    {
+      id: "friends",
+      symbol: "★",
+      colorKey: "amber",
+      stage: 4,
+      ready: true,
+      title: { es: "Amigos", en: "Friends" },
+      description: { es: "Progreso del grupo y chat", en: "Group progress and chat" }
     }
   ];
 

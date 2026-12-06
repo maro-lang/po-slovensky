@@ -5,13 +5,15 @@
  *   (nothing)              -> the 6 topics, mixed practice and the conjugator list
  *   topic/<id>             -> one topic: explanation, table, examples with audio
  *   topic/<id>/practice    -> exercises of that topic (written ones + generated ones)
- *   verb/<infinitive>      -> one verb: present, past, future and imperative tables
+ *   verb/<infinitive>      -> one verb: present, past, future and imperative tables,
+ *                             each form with its meaning below (0.10.0)
  *   mix                    -> 12 questions mixed from every topic
  *
  * Generated exercises ("drills") are built from the conjugation tables in
  * data/verbs.js, so every practice round is a little different.
  *
- * Depends on: data/verbs.js (AppData.verbs), ui.js, i18n.js, speech.js,
+ * Depends on: data/verbs.js (AppData.verbs), data/verbs-translations.js
+ * (AppData.verbs.TRANSLATIONS, the meanings), ui.js, i18n.js, speech.js,
  * screens.js (AppScreens.parts), quiz.js (AppQuiz) and exercise-marks.js (AppMarks).
  */
 
@@ -384,16 +386,36 @@
 
   // ===== One verb (conjugator) =====
 
-  /** A titled card with six rows "person | form", each one tappable for audio. */
-  function conjugationCard(title, forms, labels) {
+  /**
+   * Meaning of each form of one table in the base language, or null if the
+   * verb has no translations. `table` is "pres", "pastM", "pastF", "fut" or
+   * "imper". Spanish has one past for both genders (data/verbs-translations.js).
+   */
+  function meaningsOf(verb, table) {
+    const all = data().TRANSLATIONS && data().TRANSLATIONS[verb.inf];
+    if (!all || !all[lang()]) return null;
+    const inLanguage = all[lang()];
+    if (lang() === "es" && (table === "pastM" || table === "pastF")) return inLanguage.past;
+    return inLanguage[table] || null;
+  }
+
+  /**
+   * A titled card with rows "person | form (meaning below) | listen".
+   * Tapping a row reads the Slovak form aloud.
+   */
+  function conjugationCard(title, forms, labels, meanings) {
     return [
       AppScreens.parts.sectionLabel(title),
       el("div", { className: "card table-card" }, [el("table", { className: "table conjugation" }, [
         el("tbody", {}, forms.map(function (form, index) {
           const label = labels ? labels[index] : data().PERSONS[index];
+          const meaning = meanings ? meanings[index] : null;
           return el("tr", { onClick: function () { AppSpeech.speak(form); } }, [
             el("td", { className: "muted conjugation__person" }, [label]),
-            el("td", { className: "sk-cell" }, [form]),
+            el("td", { className: "sk-cell" }, [
+              form,
+              meaning ? el("span", { className: "conjugation__meaning", "data-meaning": "" }, [meaning]) : null
+            ]),
             el("td", { className: "conjugation__speak" }, [AppQuiz.speakButton(form)])
           ]);
         }))
@@ -425,16 +447,18 @@
     if (isPerfective) {
       content.push(el("p", { className: "notice notice--info" }, [t("verbs.perfNoPresent")]));
     } else {
-      content.push.apply(content, conjugationCard(t("verbs.present"), presentForms(verb)));
+      content.push.apply(content, conjugationCard(t("verbs.present"), presentForms(verb), null, meaningsOf(verb, "pres")));
     }
     // The past changes with the gender of the subject, so it gets two tables.
-    content.push.apply(content, conjugationCard(t("verbs.pastMasc"), pastForms(verb, "m"), ["ja", "ty", "on", "my", "vy", "oni"]));
-    content.push.apply(content, conjugationCard(t("verbs.pastFem"), pastForms(verb, "f"), ["ja", "ty", "ona", "my", "vy", "ony"]));
-    content.push.apply(content, conjugationCard(t("verbs.future"), futureForms(verb)));
+    content.push.apply(content, conjugationCard(t("verbs.pastMasc"), pastForms(verb, "m"), ["ja", "ty", "on", "my", "vy", "oni"], meaningsOf(verb, "pastM")));
+    content.push.apply(content, conjugationCard(t("verbs.pastFem"), pastForms(verb, "f"), ["ja", "ty", "ona", "my", "vy", "ony"], meaningsOf(verb, "pastF")));
+    content.push.apply(content, conjugationCard(t("verbs.future"), futureForms(verb), null, meaningsOf(verb, "fut")));
     if (verb.imper) {
       content.push.apply(content, conjugationCard(t("verbs.imperative"),
-        verb.imper.map(function (form) { return withReflexive(form, verb); }), ["ty", "vy"]));
+        verb.imper.map(function (form) { return withReflexive(form, verb); }), ["ty", "vy"], meaningsOf(verb, "imper")));
     }
+    // How the meanings are chosen (0.10.0).
+    if (meaningsOf(verb, "fut")) content.push(el("p", { className: "muted small note" }, [t("verbs.meaningNote")]));
 
     container.append(
       parts.buildHeader(fullInfinitive(verb), "module/verbs", context),
