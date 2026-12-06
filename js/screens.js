@@ -2,13 +2,17 @@
  * screens.js — Draws each screen of the app inside <main id="app">.
  *
  * Screens:
- *   onboarding -> first launch: choose Spanish or English as base language
+ *   courseChoice -> the three courses (Español → Slovenčina, English →
+ *                 Slovenčina, Slovenčina → Español). First screen of a new
+ *                 learner, and since 0.11.0 also reached from Settings
+ *                 (address #/language).
  *   home       -> greeting, points, streak, the 3 phrases of the day and
- *                 the list of modules
+ *                 the list of modules. With the Spanish course ("sk"), the
+ *                 home screen is that course's main page instead.
  *   module     -> one module: built modules are drawn by their own file
  *                 (screens-cases.js, screens-lessons.js…, registered in
  *                 AppModuleScreens); the rest show "coming in stage N"
- *   settings   -> language, nickname, progress backup, version
+ *   settings   -> course, look, nickname, progress backup, version
  *
  * How to use: main.js calls AppScreens.<name>(container, context), where
  * `context` gives access to the saved data and to navigation.
@@ -45,9 +49,15 @@
     ]);
   }
 
+  /** True while the learner follows the Spanish course (Slovak interface). */
+  function isSpanishCourse() {
+    return AppText.getLanguage() === "sk";
+  }
+
   /**
    * Bottom navigation bar shared by the main screens:
    * Home | Chat | Friends | Settings. activeRoute is the item to highlight.
+   * The same in both courses: Friends and Chat are shared by everyone.
    */
   function buildBottomNav(activeRoute, context) {
     const items = [
@@ -72,38 +82,66 @@
     return el("h3", { className: "section-label" }, [text]);
   }
 
-  // ===== Onboarding screen =====
+  // ===== Course screen (first launch and Settings) =====
 
-  /** First screen: the learner picks the language they will learn from. */
-  function onboarding(container, context) {
-    // Each option is written in its own language, so both are understandable.
-    const languageRows = ["es", "en"].map(function (code) {
+  // The languages of the course screen's texts, in the order of COURSES.
+  const COURSE_LANGUAGES = AppText.COURSES.map(function (course) { return course.code; });
+
+  /**
+   * The three courses. Each row is written in the language of the person who
+   * would choose it, so everyone recognises theirs; the question and the hint
+   * are shown in the three languages for the same reason.
+   * On first launch (no course yet) it is a full page; from Settings it has
+   * a back arrow and marks the current course.
+   */
+  function courseChoice(container, context) {
+    const current = context.getData().settings.baseLanguage;
+
+    const courseRows = AppText.COURSES.map(function (course) {
+      const isCurrent = course.code === current;
       return el("li", {}, [
         el("button", {
           className: "list-row",
-          "data-language": code,
-          onClick: function () { context.chooseBaseLanguage(code); }
+          "data-language": course.code,
+          "aria-current": isCurrent ? "true" : null,
+          onClick: function () { context.chooseBaseLanguage(course.code); }
         }, [
           el("span", { className: "list-row__text" }, [
-            el("span", { className: "list-row__title" }, [AppText.LANGUAGE_NAMES[code]]),
-            el("span", { className: "list-row__subtitle" }, [AppText.LANGUAGE_HINTS[code]])
+            el("span", { className: "list-row__title" }, [course.title]),
+            el("span", { className: "list-row__subtitle", lang: course.code }, [course.hint])
           ]),
+          isCurrent ? el("span", { className: "pill" }, [t("course.current")]) : null,
           el("span", { className: "list-row__chevron" }, [icon("chevronRight")])
         ])
       ]);
     });
 
+    /** One text in the three languages, one line each. */
+    function inAllLanguages(key, className) {
+      return COURSE_LANGUAGES.map(function (code) {
+        return el("p", { className: className, lang: code }, [AppText.tIn(code, key)]);
+      });
+    }
+
+    const body = [
+      el("img", { className: "brand-mark", src: "icons/icon-192.png", alt: "" }),
+      el("h1", { className: "onboarding__title" }, [t("app.name")])
+    ].concat(
+      inAllLanguages("onboarding.question", "onboarding__question"),
+      [el("ul", { className: "card list onboarding__choices" }, courseRows)],
+      current ? [] : [el("p", { className: "onboarding__hint muted small" },
+        [COURSE_LANGUAGES.map(function (code) { return AppText.tIn(code, "onboarding.hint"); }).join(" · ")])]
+    );
+
+    if (!current) {
+      container.append(el("section", { className: "onboarding" }, body));
+      return;
+    }
+    // From Settings: same choices under a normal header, without the logo.
     container.append(
-      el("section", { className: "onboarding" }, [
-        el("img", { className: "brand-mark", src: "icons/icon-192.png", alt: "" }),
-        el("h1", { className: "onboarding__title" }, [t("app.name")]),
-        // Nothing is chosen yet, so the texts are shown in both languages.
-        el("p", { className: "onboarding__tagline muted" }, [AppText.tIn("es", "app.tagline") + " · " + AppText.tIn("en", "app.tagline")]),
-        el("p", { className: "onboarding__question" }, [AppText.tIn("es", "onboarding.question")]),
-        el("p", { className: "onboarding__question" }, [AppText.tIn("en", "onboarding.question")]),
-        el("ul", { className: "card list onboarding__choices" }, languageRows),
-        el("p", { className: "onboarding__hint muted small" }, [AppText.tIn("es", "onboarding.hint") + " · " + AppText.tIn("en", "onboarding.hint")])
-      ])
+      buildHeader(t("course.title"), "settings", context),
+      el("section", { className: "content course-choice" }, body.slice(2)),
+      buildBottomNav("settings", context)
     );
   }
 
@@ -141,6 +179,12 @@
    * ("Ahoj, Mariano!") or, without one, "Vitaj!" (welcome).
    */
   function home(container, context) {
+    // The Spanish course has its own main page, which is its home screen.
+    if (isSpanishCourse() && window.AppModuleScreens && AppModuleScreens.spanish) {
+      AppModuleScreens.spanish(container, context, []);
+      return;
+    }
+
     const data = context.getData();
     const nickname = data.settings.nickname.trim();
     const greeting = nickname
@@ -172,7 +216,10 @@
       ]);
     }));
 
-    const moduleList = el("ul", { className: "card list" }, AppModules.ALL.map(function (module) {
+    // The Spanish course is not a module of the Slovak course (0.11.0).
+    const baseLanguage = data.settings.baseLanguage;
+    const slovakModules = AppModules.ALL.filter(function (module) { return AppModules.isAvailableIn(module, baseLanguage); });
+    const moduleList = el("ul", { className: "card list" }, slovakModules.map(function (module) {
       return buildModuleRow(module, context);
     }));
 
@@ -207,8 +254,10 @@
    */
   function module(container, context, moduleId, subParts) {
     const moduleInfo = AppModules.findById(moduleId);
-    if (!moduleInfo) {
-      context.navigate("home"); // unknown address: go back home
+    // Unknown address, or a Slovak-course module while following the Spanish
+    // course (its screens need Spanish or English): go back home.
+    if (!moduleInfo || (isSpanishCourse() && !AppModules.isAvailableIn(moduleInfo, "sk"))) {
+      context.navigate("home");
       return;
     }
 
@@ -236,21 +285,25 @@
 
   // ===== Settings screen =====
 
-  /** Base language selector: two options, the active one highlighted. */
-  function buildLanguageSelector(context) {
-    const current = context.getData().settings.baseLanguage;
-    return el("div", { className: "segmented", role: "group", "aria-label": t("settings.language") },
-      ["es", "en"].map(function (code) {
-        return el("button", {
-          className: "segmented__option" + (code === current ? " segmented__option--active" : ""),
-          "aria-pressed": code === current ? "true" : "false",
-          onClick: function () {
-            context.updateSettings({ baseLanguage: code });
-            context.navigate("settings"); // redraw in the new language
-          }
-        }, [AppText.LANGUAGE_NAMES[code]]);
-      })
-    );
+  /** Card with the current course; tapping it opens the course screen. */
+  function buildCourseCard(context) {
+    const currentCode = context.getData().settings.baseLanguage;
+    const course = AppText.COURSES.find(function (item) { return item.code === currentCode; }) || AppText.COURSES[0];
+    return el("ul", { className: "card list" }, [
+      el("li", {}, [
+        el("button", {
+          className: "list-row",
+          "data-open-courses": "",
+          onClick: function () { context.navigate("language"); }
+        }, [
+          el("span", { className: "list-row__text" }, [
+            el("span", { className: "list-row__title" }, [course.title]),
+            el("span", { className: "list-row__subtitle" }, [course.hint])
+          ]),
+          el("span", { className: "list-row__chevron" }, [icon("chevronRight")])
+        ])
+      ])
+    ]);
   }
 
   /** Nickname field with its save button. */
@@ -332,15 +385,16 @@
     return el("div", { className: "segmented segmented--three", role: "group", "aria-label": t("settings.theme") }, buttons);
   }
 
-  /** Settings screen: language, look, nickname, backup and app information. */
+  /** Settings screen: course, look, nickname, backup and app information. */
   function settings(container, context) {
     const offlineText = context.isOfflineReady() ? t("settings.offlineReady") : t("settings.offlineNotReady");
 
     container.append(
       buildHeader(t("settings.title"), null, context),
       el("section", { className: "content" }, [
-        sectionLabel(t("settings.language")),
-        buildLanguageSelector(context),
+        sectionLabel(t("settings.course")),
+        buildCourseCard(context),
+        el("p", { className: "muted small note" }, [t("settings.courseHint")]),
         sectionLabel(t("settings.theme")),
         buildThemeSelector(context),
         el("p", { className: "muted small note" }, [t("settings.themeHint")]),
@@ -362,7 +416,7 @@
   // ===== Public interface =====
 
   window.AppScreens = {
-    onboarding: onboarding,
+    courseChoice: courseChoice,
     home: home,
     module: module,
     settings: settings,

@@ -33,7 +33,7 @@
     return {
       version: DATA_VERSION,
       settings: {
-        baseLanguage: null, // "es" or "en"; null means "not chosen yet"
+        baseLanguage: null, // "es" or "en" (Slovak course), "sk" (Spanish course, 0.11.0); null = not chosen yet
         nickname: "",
         friends: { groupCode: null }, // friends' group (stage 4)
         reviewLevel: "all", // decks used by the general review: "all", "A1", "A2" or "B1"
@@ -73,7 +73,7 @@
     if (!candidate.progress || typeof candidate.progress !== "object") return false;
 
     const language = candidate.settings.baseLanguage;
-    if (language !== null && language !== "es" && language !== "en") return false;
+    if (language !== null && language !== "es" && language !== "en" && language !== "sk") return false;
 
     return typeof candidate.progress.totalPoints === "number";
   }

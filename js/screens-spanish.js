@@ -160,7 +160,8 @@
 
     const detail = stats.percent + " % (" + stats.done + "/" + stats.total + ")";
     container.append(
-      parts.buildHeader(t("spanish.title"), "home", context),
+      // When this page is the home screen (Spanish course chosen), it has no back arrow.
+      parts.buildHeader(t("spanish.title"), AppText.getLanguage() === "sk" ? null : "home", context),
       el("section", { className: "content", lang: "sk" }, [
         el("p", { className: "muted" }, [t("spanish.intro")]),
         voiceNotice(),

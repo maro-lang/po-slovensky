@@ -7,6 +7,13 @@
  *   colorKey -> which colour from css/styles.css the card uses
  *   stage    -> stage of the plan in which the module is built
  *   title / description -> texts in Spanish (es) and English (en)
+ *   course   -> which course the module belongs to (0.11.0):
+ *               (missing) the Slovak course, explained in Spanish or English;
+ *               "es"   the Spanish course for Slovak speakers: not listed on
+ *                      the Slovak home screen, it is the home screen of
+ *                      whoever picks "Slovenčina → Español";
+ *               "both" Friends (table and chat), shared by everyone, so one
+ *                      group can mix people who learn different languages.
  *
  * The order of ALL is the order on the home screen; "friends" is always last.
  *
@@ -93,12 +100,15 @@
       colorKey: "amber",
       stage: 7,
       ready: true,
+      course: "es",
       title: { es: "Španielčina", en: "Španielčina" },
       description: { es: "Kurz španielčiny pre Slovákov · A1", en: "Kurz španielčiny pre Slovákov · A1" }
     },
     // "Friends" stays last on purpose: the learning modules come first.
+    // It belongs to both courses: the same group and chat for everyone.
     {
       id: "friends",
+      course: "both",
       symbol: "★",
       colorKey: "amber",
       stage: 4,
@@ -108,6 +118,20 @@
     }
   ];
 
+  /** True when the module belongs to the Spanish course for Slovak speakers. */
+  function isSpanishCourse(module) {
+    return module.course === "es";
+  }
+
+  /**
+   * True when the module can be used with the chosen base language:
+   * "sk" (Spanish course) or "es" / "en" (Slovak course).
+   */
+  function isAvailableIn(module, baseLanguage) {
+    if (module.course === "both") return true;
+    return baseLanguage === "sk" ? isSpanishCourse(module) : !isSpanishCourse(module);
+  }
+
   /** Returns the module with the given id, or undefined if it does not exist. */
   function findById(moduleId) {
     return ALL.find(function (module) { return module.id === moduleId; });
@@ -115,6 +139,8 @@
 
   window.AppModules = {
     ALL: ALL,
-    findById: findById
+    findById: findById,
+    isSpanishCourse: isSpanishCourse,
+    isAvailableIn: isAvailableIn
   };
 })();

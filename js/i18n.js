@@ -9,6 +9,14 @@
  * The "base language" the learner chooses is also the interface language:
  * someone who learns Slovak from English sees the whole app in English.
  *
+ * Since 0.11.0 the base language also picks the course (see COURSES):
+ *   "es" -> Slovak course, explained in Spanish
+ *   "en" -> Slovak course, explained in English
+ *   "sk" -> Spanish course for Slovak speakers; the frame of the app (bottom
+ *           bar, Settings, the course screen) is in Slovak. The course's own
+ *           screens take their texts from i18n-sk.js.
+ * The Slovak set below only holds the texts those frame screens show.
+ *
  * Depends on: nothing.
  */
 
@@ -24,8 +32,12 @@
       "app.name": "Ahoj!",
       "app.tagline": "Eslovaco de A1 a B1",
 
-      "onboarding.question": "¿Desde qué idioma quieres aprender eslovaco?",
+      "onboarding.question": "¿Qué idioma quieres aprender y desde cuál?",
       "onboarding.hint": "Puedes cambiarlo después en Ajustes.",
+      "course.title": "Idioma y curso",
+      "course.current": "actual",
+      "settings.course": "Idioma y curso",
+      "settings.courseHint": "Cambia lo que aprendes y el idioma de las explicaciones. Tu progreso de cada curso queda guardado.",
 
       "home.greeting": "Vitaj!",
       "home.greetingWithName": "Ahoj, {name}!",
@@ -42,7 +54,6 @@
       "common.back": "Volver",
 
       "settings.title": "Ajustes",
-      "settings.language": "Idioma de base",
       "settings.nickname": "Apodo",
       "settings.theme": "Modo",
       "settings.theme_auto": "Automático",
@@ -180,7 +191,7 @@
 
       "friends.title": "Amigos",
       "friends.introTitle": "Estudia con tus amigos",
-      "friends.introBody": "Crea un grupo y comparte su código. Cada uno ve el progreso de los demás (barras por nivel), el tiempo de estudio, la nota del último simulacro y la racha. Y tienen un chat del grupo.",
+      "friends.introBody": "Crea un grupo y comparte su código. Cada uno ve el progreso de los demás en su curso (barras por nivel), el tiempo de estudio, la nota del último simulacro y la racha. Y tienen un chat del grupo. En un mismo grupo puede haber gente que aprende idiomas distintos.",
       "friends.aboutYou": "Cómo te verán",
       "friends.nicknameLabel": "Tu apodo en el grupo",
       "friends.newGroup": "Grupo nuevo",
@@ -196,12 +207,14 @@
       "friends.connectionFailed": "No se pudo conectar. Revisa la conexión a internet y prueba otra vez.",
       "friends.offline": "Estás sin internet. El grupo se actualiza cuando vuelvas a tener conexión; tu progreso no se pierde.",
       "friends.privacy": "El grupo ve tu apodo, tus barras de progreso, tu tiempo de estudio, la nota del último simulacro y tu racha. Cualquiera que tenga el código puede unirse, así que pásalo solo a tus amigos.",
-      "friends.howCounted": "Las barras muestran el porcentaje de secciones que cada uno marcó como completadas en A1, A2 y B1. El tiempo cuenta mientras la app está abierta en pantalla.",
+      "friends.howCounted": "Las barras muestran el porcentaje de secciones que cada uno marcó como completadas en su curso: A1, A2 y B1 de eslovaco, o A1 de español. El tiempo cuenta mientras la app está abierta en pantalla.",
+      "friends.courseSk": "aprende eslovaco",
+      "friends.courseEs": "aprende español",
       "friends.yourGroup": "Código de tu grupo",
       "friends.share": "Compartir",
       "friends.copy": "Copiar",
       "friends.copied": "Copiado.",
-      "friends.inviteText": "¡Aprendamos eslovaco juntos! Únete a mi grupo en Ahoj! con el código {code}: {url}",
+      "friends.inviteText": "¡Aprendamos idiomas juntos! Únete a mi grupo en Ahoj! con el código {code}: {url}",
       "friends.tableTitle": "Progreso del grupo",
       "friends.sortProgress": "Progreso",
       "friends.sortTime": "Tiempo semanal",
@@ -344,8 +357,12 @@
       "app.name": "Ahoj!",
       "app.tagline": "Slovak from A1 to B1",
 
-      "onboarding.question": "Which language do you want to learn Slovak from?",
+      "onboarding.question": "Which language do you want to learn, and from which language?",
       "onboarding.hint": "You can change it later in Settings.",
+      "course.title": "Language and course",
+      "course.current": "current",
+      "settings.course": "Language and course",
+      "settings.courseHint": "Change what you learn and the language of the explanations. Your progress in each course is kept.",
 
       "home.greeting": "Vitaj!",
       "home.greetingWithName": "Ahoj, {name}!",
@@ -362,7 +379,6 @@
       "common.back": "Back",
 
       "settings.title": "Settings",
-      "settings.language": "Base language",
       "settings.nickname": "Nickname",
       "settings.theme": "Theme",
       "settings.theme_auto": "Automatic",
@@ -500,7 +516,7 @@
 
       "friends.title": "Friends",
       "friends.introTitle": "Study with your friends",
-      "friends.introBody": "Create a group and share its code. Everyone sees the others' progress (bars per level), study time, last mock test result and streak. And you get a group chat.",
+      "friends.introBody": "Create a group and share its code. Everyone sees the others' progress in their course (bars per level), study time, last mock test result and streak. And you get a group chat. One group can mix people who learn different languages.",
       "friends.aboutYou": "How others will see you",
       "friends.nicknameLabel": "Your nickname in the group",
       "friends.newGroup": "New group",
@@ -516,12 +532,14 @@
       "friends.connectionFailed": "Could not connect. Check your internet connection and try again.",
       "friends.offline": "You are offline. The group updates when you are back online; your progress is not lost.",
       "friends.privacy": "The group sees your nickname, progress bars, study time, last mock test result and streak. Anyone with the code can join, so only give it to your friends.",
-      "friends.howCounted": "The bars show the percent of sections each person marked as completed in A1, A2 and B1. Time counts while the app is open on screen.",
+      "friends.howCounted": "The bars show the percent of sections each person marked as completed in their course: Slovak A1, A2 and B1, or Spanish A1. Time counts while the app is open on screen.",
+      "friends.courseSk": "learning Slovak",
+      "friends.courseEs": "learning Spanish",
       "friends.yourGroup": "Your group code",
       "friends.share": "Share",
       "friends.copy": "Copy",
       "friends.copied": "Copied.",
-      "friends.inviteText": "Let's learn Slovak together! Join my group in Ahoj! with the code {code}: {url}",
+      "friends.inviteText": "Let's learn languages together! Join my group in Ahoj! with the code {code}: {url}",
       "friends.tableTitle": "Group progress",
       "friends.sortProgress": "Progress",
       "friends.sortTime": "Weekly time",
@@ -658,21 +676,121 @@
       "nav.chat": "Chat",
       "nav.friends": "Friends",
       "nav.settings": "Settings"
+    },
+
+    // Slovak frame for the Spanish course (0.11.0): only the texts of the
+    // course screen, Settings, Friends and Chat, the bottom bar and the
+    // update notice. Anything else falls back to Spanish, which the tests catch.
+    sk: {
+      "app.name": "Ahoj!",
+      "app.tagline": "Španielčina pre Slovákov, A1",
+
+      "onboarding.question": "Aký jazyk sa chcete učiť a z ktorého jazyka?",
+      "onboarding.hint": "Neskôr to môžete zmeniť v Nastaveniach.",
+      "course.title": "Jazyk a kurz",
+      "course.current": "aktuálny",
+
+      "common.back": "Späť",
+
+      "settings.title": "Nastavenia",
+      "settings.course": "Jazyk a kurz",
+      "settings.courseHint": "Zmeňte, čo sa učíte a v akom jazyku sú vysvetlivky. Pokrok v každom kurze zostane uložený.",
+      "settings.theme": "Vzhľad",
+      "settings.theme_auto": "Automaticky",
+      "settings.theme_light": "Svetlý",
+      "settings.theme_dark": "Tmavý",
+      "settings.themeHint": "Automaticky používa rovnaký režim ako telefón.",
+      "settings.backupTitle": "Záloha pokroku",
+      "settings.backupHint": "Stiahnite si súbor s pokrokom, aby ste oň neprišli, keď zmeníte telefón.",
+      "settings.export": "Stiahnuť",
+      "settings.import": "Nahrať",
+      "settings.importOk": "Záloha sa úspešne nahrala.",
+      "settings.importFail": "Tento súbor nie je platná záloha aplikácie.",
+      "settings.aboutTitle": "O aplikácii",
+      "settings.version": "Verzia {version}",
+      "settings.offlineReady": "Pripravená na používanie bez internetu.",
+      "settings.offlineNotReady": "Používanie bez internetu sa zapne, keď aplikáciu otvoríte z jej webovej stránky.",
+      "settings.credits": "Obrázky na kartičkách: OpenMoji (openmoji.org), licencia CC BY-SA 4.0. Písmo: Inter (SIL Open Font License). Tabuľka priateľov: Firebase SDK (licencia Apache 2.0).",
+      "settings.nickname": "Prezývka",
+      "settings.nicknameHint": "Toto meno uvidia vaši priatelia v tabuľke.",
+      "settings.nicknamePlaceholder": "Napríklad: Maro",
+      "settings.save": "Uložiť",
+      "settings.saved": "Uložené.",
+
+      "progress.soon": "čoskoro",
+
+      "friends.title": "Priatelia",
+      "friends.introTitle": "Učte sa s priateľmi",
+      "friends.introBody": "Vytvorte skupinu a pošlite jej kód priateľom. Každý vidí pokrok ostatných v ich kurze (ukazovatele podľa úrovní), čas štúdia, výsledok posledného cvičného testu a sériu dní. Skupina má aj spoločný chat. V jednej skupine môžu byť ľudia, ktorí sa učia rôzne jazyky.",
+      "friends.aboutYou": "Ako vás uvidia",
+      "friends.nicknameLabel": "Vaša prezývka v skupine",
+      "friends.newGroup": "Nová skupina",
+      "friends.createHint": "Vytvorí sa kód ako AHOJ-K7QM-3XPD, ktorý pošlete priateľom.",
+      "friends.createGroup": "Vytvoriť skupinu",
+      "friends.haveCode": "Mám kód",
+      "friends.joinHint": "Napíšte kód, ktorý ste dostali",
+      "friends.join": "Pridať sa",
+      "friends.connecting": "Pripája sa…",
+      "friends.needNickname": "Napíšte prezývku pre skupinu.",
+      "friends.codeInvalid": "Tento kód nie je platný. Má tvar AHOJ-XXXX-XXXX.",
+      "friends.codeUnknown": "V skupine s týmto kódom nikto nie je. Skontrolujte, či je napísaný správne.",
+      "friends.connectionFailed": "Nepodarilo sa pripojiť. Skontrolujte pripojenie na internet a skúste to znova.",
+      "friends.offline": "Ste bez internetu. Skupina sa aktualizuje, keď sa pripojenie vráti; váš pokrok sa nestratí.",
+      "friends.privacy": "Skupina vidí vašu prezývku, ukazovatele pokroku, čas štúdia, výsledok posledného cvičného testu a sériu dní. Pridať sa môže ktokoľvek, kto má kód, preto ho posielajte len priateľom.",
+      "friends.howCounted": "Ukazovatele ukazujú, koľko percent častí kurzu každý označil ako dokončené: A1, A2 a B1 v slovenčine alebo A1 v španielčine. Čas sa počíta, kým je aplikácia otvorená na obrazovke.",
+      "friends.courseSk": "učí sa slovenčinu",
+      "friends.courseEs": "učí sa španielčinu",
+      "friends.yourGroup": "Kód vašej skupiny",
+      "friends.share": "Zdieľať",
+      "friends.copy": "Kopírovať",
+      "friends.copied": "Skopírované.",
+      "friends.inviteText": "Učme sa jazyky spolu! Pridajte sa k mojej skupine v aplikácii Ahoj! s kódom {code}: {url}",
+      "friends.tableTitle": "Pokrok skupiny",
+      "friends.sortProgress": "Pokrok",
+      "friends.sortTime": "Čas za týždeň",
+      "friends.you": "(vy)",
+      "friends.streak": "séria {days}",
+      "friends.timeLine": "Dnes {today} · týždeň {week}",
+      "friends.minutes": "{minutes} min",
+      "friends.hoursMinutes": "{hours} h {minutes} min",
+      "friends.examResult": "cvičný test {level}: {percent} % ({parts}/{total} častí)",
+      "friends.noExam": "bez cvičného testu",
+      "friends.loading": "Načítava sa…",
+      "friends.aloneHint": "Zatiaľ ste v skupine sami. Ťuknite na „Zdieľať“ a pošlite kód priateľom.",
+      "friends.updatedAt": "Aktualizované o {time}.",
+      "friends.refresh": "Aktualizovať",
+      "friends.leave": "Odísť zo skupiny",
+      "friends.leaveConfirm": "Ťuknite znova a odídete",
+      "friends.left": "Odišli ste zo skupiny.",
+      "friends.chatTitle": "Chat skupiny",
+      "friends.chatNeedsGroup": "Chat patrí vašej skupine priateľov. Najprv vytvorte skupinu alebo sa pridajte k niektorej pomocou kódu.",
+      "friends.goToFriends": "Prejsť na Priateľov",
+      "friends.chatNote": "Vidia ho len členovia skupiny. Svoje správy môžete vymazať.",
+      "friends.chatEmpty": "Zatiaľ tu nie sú žiadne správy. Pozdravte skupinu, ak môžete, po španielsky!",
+      "friends.chatPlaceholder": "Napíšte správu…",
+      "friends.send": "Odoslať",
+      "friends.sendFailed": "Správu sa nepodarilo odoslať. Skontrolujte pripojenie.",
+      "friends.deleteMessage": "Vymazať",
+      "friends.deleteConfirm": "Vymazať? Ťuknite znova",
+
+      "update.available": "K dispozícii je nová verzia aplikácie.",
+      "update.reload": "Aktualizovať",
+
+      "nav.home": "Domov",
+      "nav.chat": "Chat",
+      "nav.friends": "Priatelia",
+      "nav.settings": "Nastavenia"
     }
   };
 
-  // Names of the base languages, written in their own language,
-  // so each person recognises theirs on the first screen.
-  const LANGUAGE_NAMES = {
-    es: "Español",
-    en: "English"
-  };
-
-  // One line under each language name on the first screen, also in its own language.
-  const LANGUAGE_HINTS = {
-    es: "Explicaciones en español",
-    en: "Explanations in English"
-  };
+  // The three courses, in the order of the course screen (0.11.0). Each one
+  // is written in the language of the person who would choose it: the
+  // language names in their own language, "from -> to".
+  const COURSES = [
+    { code: "es", title: "Español → Slovenčina", hint: "Aprender eslovaco desde español" },
+    { code: "en", title: "English → Slovenčina", hint: "Learn Slovak from English" },
+    { code: "sk", title: "Slovenčina → Español", hint: "Učiť sa španielčinu zo slovenčiny" }
+  ];
 
   // ===== State =====
 
@@ -715,7 +833,6 @@
     getLanguage: function () { return currentLanguage; },
     t: t,
     tIn: tIn,
-    LANGUAGE_NAMES: LANGUAGE_NAMES,
-    LANGUAGE_HINTS: LANGUAGE_HINTS
+    COURSES: COURSES
   };
 })();

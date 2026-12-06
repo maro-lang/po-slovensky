@@ -24,7 +24,7 @@
   // ===== Configuration =====
 
   // Shown in Settings. Keep it equal to CACHE_VERSION in sw.js.
-  const APP_VERSION = "0.10.4";
+  const APP_VERSION = "0.11.0";
 
   // How often to ask the server for a new version while the app stays open.
   const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
@@ -153,8 +153,10 @@
       chooseBaseLanguage: function (languageCode) {
         updateSettings({ baseLanguage: languageCode });
         // Someone who arrived through a link (e.g. a friend's invitation)
-        // continues to that page; everyone else goes home.
-        if (window.location.hash.length > 2) renderCurrentRoute(); else navigate("home");
+        // continues to that page; everyone else (also whoever changed course
+        // from Settings) goes home.
+        const onCourseScreen = readRoute()[0] === "language";
+        if (window.location.hash.length > 2 && !onCourseScreen) renderCurrentRoute(); else navigate("home");
       }
     };
   }
@@ -167,9 +169,9 @@
 
     const context = buildContext();
 
-    // Nobody can use the app before choosing a base language.
+    // Nobody can use the app before choosing a course (base language).
     if (!appData.settings.baseLanguage) {
-      AppScreens.onboarding(container, context);
+      AppScreens.courseChoice(container, context);
       return;
     }
 
@@ -178,6 +180,8 @@
 
     if (screenName === "settings") {
       AppScreens.settings(container, context);
+    } else if (screenName === "language") {
+      AppScreens.courseChoice(container, context); // the course screen, opened from Settings
     } else if (screenName === "module" && parts[1]) {
       AppScreens.module(container, context, parts[1], parts.slice(2));
     } else {

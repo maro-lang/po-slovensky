@@ -16,6 +16,10 @@
  *   examPercent + examParts + examLevel + examTotal (last mock exam: average,
  *   parts done, level and number of parts; examPercent -1 = no exam yet),
  *   streak (days in a row), updatedAt (server time).
+ *   Since 0.11.0 also course ("sk" = learns Slovak, "es" = learns Spanish)
+ *   and esA1 (percent of the Spanish course). For someone in the Spanish
+ *   course, the exam fields hold their Spanish mock test. A group can mix
+ *   both courses; the chat is shared by everyone.
  *
  * Where the data lives:
  *   groups/{groupCode}/players/{userId}     one row per learner
@@ -166,15 +170,47 @@
     return isAlive ? progress.streakDays : 0;
   }
 
+  /**
+   * The Spanish course's mock test as the friends' table shows it: the test
+   * with the most recent result, with the average of its parts done.
+   * Returns null when no part was done yet.
+   */
+  function spanishExamSummary(data) {
+    const tests = (window.AppData && AppData.spanish && AppData.spanish.EXAM_TESTS) || [];
+    const allResults = data.progress.esExams || {};
+    let best = null;
+    tests.forEach(function (test) {
+      const results = allResults[test.id] || {};
+      const done = test.parts.filter(function (part) { return results[part.id]; });
+      if (!done.length) return;
+      const latestDate = done.map(function (part) { return results[part.id].date || ""; }).sort().pop();
+      const average = Math.round(done.reduce(function (sum, part) { return sum + results[part.id].percent; }, 0) / done.length);
+      if (!best || latestDate > best.date) {
+        best = { level: test.level, percent: average, partsDone: done.length, partsTotal: test.parts.length, date: latestDate };
+      }
+    });
+    return best;
+  }
+
+  /** Percent of the Spanish course completed (0 when the course is missing). */
+  function spanishPercent(data) {
+    const stats = window.AppSpanishCourse ? AppSpanishCourse.courseStats(data) : null;
+    return (stats && stats.percent) || 0;
+  }
+
   // ===== Upload and download of the table =====
 
   /** The row this learner shows in the table, as the access rules expect it. */
   function buildRow(data, api) {
-    const lastExam = data.progress.lastExam;
+    const learnsSpanish = data.settings.baseLanguage === "sk";
+    // The exam shown is the one of the course being followed.
+    const lastExam = learnsSpanish ? spanishExamSummary(data) : data.progress.lastExam;
     /** Percent of a level, 0 when the level has no sections yet. */
     function levelPercent(level) { return AppProgress.levelStats(data, level).percent || 0; }
 
     return {
+      course: learnsSpanish ? "es" : "sk",
+      esA1: Math.min(spanishPercent(data), 100),
       nickname: data.settings.nickname.trim().slice(0, 20),
       a1: levelPercent("A1"),
       a2: levelPercent("A2"),
@@ -220,7 +256,18 @@
 
     return connect().then(function (session) {
       const reference = session.api.doc(session.db, "groups", group, "players", session.uid);
-      return session.api.setDoc(reference, buildRow(data, session.api));
+      const row = buildRow(data, session.api);
+      return session.api.setDoc(reference, row).catch(function (error) {
+        // Until the new access rules are published in the Firebase console,
+        // a row with the 0.11.0 fields is refused: send the older row instead.
+        const refused = error && (error.code === "permission-denied" || /permission/i.test(error.message || ""));
+        if (refused && "course" in row) {
+          delete row.course;
+          delete row.esA1;
+          return session.api.setDoc(reference, row);
+        }
+        throw error;
+      });
     }).then(function () {
       lastUploadAt = Date.now();
     }).catch(function (error) {

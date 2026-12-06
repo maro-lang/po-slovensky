@@ -9,9 +9,11 @@
  *                    (used by the link that "Share" sends to friends)
  *   chat          -> the group chat
  *
- * What the table shows of each person: nickname, percent of sections
- * completed in A1, A2 and B1, minutes with the app open today and this week,
- * the last mock exam result and the streak. Nothing else leaves the phone.
+ * What the table shows of each person: nickname, the course they follow
+ * (Slovak or, since 0.11.0, Spanish), percent of sections completed in that
+ * course (Slovak A1, A2 and B1, or Spanish A1), minutes with the app open
+ * today and this week, the last mock exam result and the streak. Nothing
+ * else leaves the phone. A group can mix both courses; the chat is shared.
  *
  * Depends on: friends.js (AppFriends, talks to Firebase), progress.js
  * (AppProgress.bar), ui.js, i18n.js and screens.js (AppScreens.parts).
@@ -229,8 +231,15 @@
     return {
       today: row.dayId === todayText() ? row.todayMinutes : 0,
       week: row.weekId === thisWeek ? row.weekMinutes : 0,
-      progress: row.a1 + row.a2 + row.b1
+      // Percent of each person's own course, so a group can mix courses:
+      // the Slovak course has three levels, the Spanish course one (A1).
+      progress: learnsSpanish(row) ? (row.esA1 || 0) : (row.a1 + row.a2 + row.b1) / 3
     };
+  }
+
+  /** True when the row belongs to someone in the Spanish course (rows before 0.11.0 have no course). */
+  function learnsSpanish(row) {
+    return row.course === "es";
   }
 
   /** Sorts the rows: by total progress or by time this week. */
@@ -250,17 +259,23 @@
       ? t("friends.examResult", { level: row.examLevel || "A2", percent: row.examPercent, parts: row.examParts, total: row.examTotal || 4 })
       : t("friends.noExam");
 
-    return el("li", { className: "player" + (row.isMe ? " player--me" : "") }, [
+    // Bars of the person's own course: Slovak A1 / A2 / B1, or Spanish A1.
+    const bars = learnsSpanish(row)
+      ? [AppProgress.bar("A1", row.esA1 || 0, (row.esA1 || 0) + " %")]
+      : [
+          AppProgress.bar("A1", row.a1, row.a1 + " %"),
+          AppProgress.bar("A2", row.a2, row.a2 + " %"),
+          b1HasContent ? AppProgress.bar("B1", row.b1, row.b1 + " %") : AppProgress.bar("B1", null, t("progress.soon"))
+        ];
+
+    return el("li", { className: "player" + (row.isMe ? " player--me" : ""), "data-course": learnsSpanish(row) ? "es" : "sk" }, [
       el("div", { className: "player__head" }, [
         el("span", { className: "player__rank" }, [String(position)]),
         el("span", { className: "player__name" }, [row.nickname + (row.isMe ? " " + t("friends.you") : "")]),
         el("span", { className: "pill" }, [t("friends.streak", { days: row.streak })])
       ]),
-      el("div", { className: "level-bars level-bars--compact" }, [
-        AppProgress.bar("A1", row.a1, row.a1 + " %"),
-        AppProgress.bar("A2", row.a2, row.a2 + " %"),
-        b1HasContent ? AppProgress.bar("B1", row.b1, row.b1 + " %") : AppProgress.bar("B1", null, t("progress.soon"))
-      ]),
+      el("p", { className: "player__course muted small" }, [t(learnsSpanish(row) ? "friends.courseEs" : "friends.courseSk")]),
+      el("div", { className: "level-bars level-bars--compact" }, bars),
       el("p", { className: "player__facts muted small" }, [
         t("friends.timeLine", { today: durationText(values.today), week: durationText(values.week) }) + " · " + exam
       ])

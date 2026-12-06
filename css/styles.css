@@ -318,6 +318,9 @@ input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -
 .onboarding__question + .onboarding__question { margin-top: 2px; color: var(--text-muted); font-weight: 400; }
 .onboarding__choices { margin-top: 20px; }
 .onboarding__hint { margin-top: 16px; }
+/* The same course choices, opened from Settings (0.11.0): inside a normal page. */
+.course-choice .onboarding__question:first-child { margin-top: 4px; }
+.onboarding__choices .pill { flex: none; }
 
 /* ===== 8. Home ===== */
 
@@ -770,6 +773,7 @@ html[data-theme="dark"] .complete-btn--done { background: #0f2e1b; color: #a7f3c
 .player__name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .player--me .player__name { color: var(--accent); }
 .player__facts { margin-top: 8px; }
+.player__course { margin-top: 2px; } /* which course this friend follows (0.11.0) */
 
 /* Chat: bubbles, own messages on the right; writing box fixed at the bottom. */
 .chat { padding-bottom: 80px; } /* room for the writing box, which sits above the bottom bar */
