@@ -14,6 +14,9 @@
  * Results are saved in progress.exams[testId][partId] and the average of the
  * parts done goes to progress.lastExam (shown in the friends' table).
  *
+ * Since 0.12.3 a task can say `fixedOrder: true`: its options (A / B / C, or
+ * "him / her / neither") keep their order instead of being shuffled.
+ *
  * Since 0.10.3 the same screens also run the A1 mock test of the Spanish
  * course (screens-spanish.js calls AppExamEngine.route with its own profile):
  * a "profile" says where the texts, the tests, the voice, the addresses and
@@ -305,12 +308,17 @@
 
     const body = el("section", { className: "content exam-part" });
 
-    /** One question with its option buttons (shuffled). */
-    function questionBlock(item, number, isTrueFalse) {
+    /**
+     * One question with its option buttons. The options are shuffled, except
+     * when keepOrder is true (lettered matching tasks, where "A, B, C" in
+     * another order would only confuse).
+     */
+    function questionBlock(item, number, isTrueFalse, keepOrder) {
       const record = { chosen: null, optionButtons: [], rightButton: null };
+      const options = item.options ? item.options.map(function (text, index) { return { text: text, isRight: index === item.answer }; }) : [];
       const choices = isTrueFalse
         ? [{ text: t("exam.true"), isRight: item.answer === true }, { text: t("exam.false"), isRight: item.answer === false }]
-        : AppQuiz.shuffled(item.options.map(function (text, index) { return { text: text, isRight: index === item.answer }; }));
+        : (keepOrder ? options : AppQuiz.shuffled(options));
 
       const optionsRow = el("div", { className: "exam-options" + (isTrueFalse ? " exam-options--two" : "") });
       choices.forEach(function (choice, index) {
@@ -358,7 +366,7 @@
       }
       task.items.forEach(function (item) {
         number++;
-        body.append(questionBlock(item, number, task.kind === "truefalse"));
+        body.append(questionBlock(item, number, task.kind === "truefalse", Boolean(task.fixedOrder)));
       });
     });
 

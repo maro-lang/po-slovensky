@@ -15,13 +15,15 @@
  *   lesson/<unitId>/practice    -> the lesson's exercises (shared quiz)
  *   vocab/…                     -> vocabulary A1 (0.10.1, screens-spanish-vocab.js)
  *   vocab-a2/…                  -> vocabulary A2 (0.12.1, same screens, level A2)
+ *   exam-a2/…                   -> A2 mock tests (0.12.3), EXAM_PROFILE_A2
  *   pron/…                      -> pronunciation (0.10.2, screens-spanish-pron.js)
  *   exam/…                      -> A1 mock test (0.10.3), drawn by the shared
  *                                  exam screens (screens-exam.js) with EXAM_PROFILE
  *
  * Levels (0.12.0): the course has A1 and A2. The main page shows one bar
- * and one list of parts per level; A2 vocabulary and the A2 mock tests are
- * still "Pripravujeme" pages until their stages are built.
+ * and one list of parts per level. A2 vocabulary since 0.12.1; the three A2
+ * mock tests since 0.12.3 (exam-a2/…, the same exam screens with
+ * EXAM_PROFILE_A2).
  *
  * Progress: each lesson is a section "es-lesson:<unitId>" (and, since 0.10.1,
  * each vocabulary deck a section "es-deck:<deckId>", and since 0.10.2 each
@@ -58,7 +60,7 @@
     { id: "exam", level: "A1", symbol: "✓", titleKey: "spanish.exam", subtitleKey: "spanish.examSub", ready: true },
     { id: "lessons-a2", level: "A2", symbol: "A2", titleKey: "spanish.lessonsA2", subtitleKey: "spanish.lessonsA2Sub", ready: true },
     { id: "vocab-a2", level: "A2", symbol: "abc", titleKey: "spanish.vocabA2", subtitleKey: "spanish.vocabA2Sub", ready: true },
-    { id: "exam-a2", level: "A2", symbol: "✓", titleKey: "spanish.examA2", subtitleKey: "spanish.examA2Sub", ready: false }
+    { id: "exam-a2", level: "A2", symbol: "✓", titleKey: "spanish.examA2", subtitleKey: "spanish.examA2Sub", ready: true }
   ];
 
   // Address of the lesson list of each level.
@@ -70,7 +72,7 @@
   const EXAM_PROFILE = {
     text: t,
     lang: function () { return "sk"; },                       // instructions and checklists are { sk }
-    tests: function () { return (window.AppData.spanish && AppData.spanish.EXAM_TESTS) || []; },
+    tests: function () { return examTests("A1"); },
     passPercent: function () { return 60; },                    // DELE A1: 30 of 50 points per group
     levels: ["A1"],
     base: "module/spanish/exam",
@@ -82,6 +84,23 @@
     writingLang: "es",
     notice: function () { return voiceNotice(); }               // warning when the phone has no Spanish voice
   };
+
+  // The A2 mock tests (0.12.3): the same as A1, with their own tests, address
+  // and level texts. Keys listed in A2_TEXT_KEYS are read as "<key>.A2"
+  // ("exam.title" -> "exam.title.A2"), so the start page speaks of DELE A2.
+  const A2_TEXT_KEYS = ["exam.title", "exam.realTitle", "exam.realBody", "exam.passNote"];
+  const EXAM_PROFILE_A2 = Object.assign({}, EXAM_PROFILE, {
+    text: function (key, fillIns) { return t(A2_TEXT_KEYS.indexOf(key) >= 0 ? key + ".A2" : key, fillIns); },
+    tests: function () { return examTests("A2"); },
+    levels: ["A2"],
+    base: "module/spanish/exam-a2"
+  });
+
+  /** The mock tests of one level (data/spanish-exam-a1.js and -a2.js). */
+  function examTests(level) {
+    const all = (window.AppData.spanish && AppData.spanish.EXAM_TESTS) || [];
+    return all.filter(function (test) { return test.level === level; });
+  }
 
   // ===== Helpers =====
 
@@ -363,6 +382,7 @@
     if (page === "vocab-a2" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1), "A2"); return; }
     if (page === "pron" && window.AppSpanishPron) { AppSpanishPron.route(container, context, subParts.slice(1)); return; }
     if (page === "exam" && window.AppExamEngine) { AppExamEngine.route(container, context, subParts.slice(1), EXAM_PROFILE); return; }
+    if (page === "exam-a2" && window.AppExamEngine) { AppExamEngine.route(container, context, subParts.slice(1), EXAM_PROFILE_A2); return; }
 
     if (page === "lesson") {
       const unit = findUnit(subParts[1]);
