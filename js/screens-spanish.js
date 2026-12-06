@@ -14,7 +14,8 @@
  *   lesson/<unitId>/practice    -> the lesson's exercises (shared quiz)
  *   vocab/…                     -> vocabulary A1 (0.10.1, screens-spanish-vocab.js)
  *   pron/…                      -> pronunciation (0.10.2, screens-spanish-pron.js)
- *   exam                        -> part still to come ("Pripravujeme" page)
+ *   exam/…                      -> A1 mock test (0.10.3), drawn by the shared
+ *                                  exam screens (screens-exam.js) with EXAM_PROFILE
  *
  * Progress: each lesson is a section "es-lesson:<unitId>" (and, since 0.10.1,
  * each vocabulary deck a section "es-deck:<deckId>", and since 0.10.2 each
@@ -25,7 +26,8 @@
  *
  * Depends on: data/spanish-lessons-a1.js (AppData.spanish), i18n-sk.js
  * (AppTextSk), ui.js, speech.js, screens.js (AppScreens.parts), quiz.js,
- * exercise-marks.js (AppMarks) and progress.js (AppProgress).
+ * exercise-marks.js (AppMarks), progress.js (AppProgress) and, for the mock
+ * test, data/spanish-exam-a1.js and screens-exam.js (AppExamEngine).
  */
 
 (function () {
@@ -43,8 +45,26 @@
     { id: "lessons", symbol: "A1", titleKey: "spanish.lessons", subtitleKey: "spanish.lessonsSub", ready: true },
     { id: "vocab", symbol: "abc", titleKey: "spanish.vocab", subtitleKey: "spanish.vocabSub", ready: true },
     { id: "pron", symbol: "ñ", titleKey: "spanish.pron", subtitleKey: "spanish.pronSub", ready: true },
-    { id: "exam", symbol: "✓", titleKey: "spanish.exam", subtitleKey: "spanish.examSub", ready: false }
+    { id: "exam", symbol: "✓", titleKey: "spanish.exam", subtitleKey: "spanish.examSub", ready: true }
   ];
+
+  // How the shared exam screens (screens-exam.js) draw the Spanish mock test:
+  // Slovak texts, Spanish voice, its own addresses and its own results, kept
+  // apart from the Slovak exams (progress.esExams, no progress.lastExam).
+  const EXAM_PROFILE = {
+    text: t,
+    lang: function () { return "sk"; },                       // instructions and checklists are { sk }
+    tests: function () { return (window.AppData.spanish && AppData.spanish.EXAM_TESTS) || []; },
+    passPercent: function () { return 60; },                    // DELE A1: 30 of 50 points per group
+    levels: ["A1"],
+    base: "module/spanish/exam",
+    homeRoute: "module/spanish",
+    speak: function (text) { AppSpeech.speakSpanish(text); },
+    speakLines: function (lines) { AppSpeech.speakLinesSpanish(lines); },
+    resultsKey: "esExams",
+    updatesLastExam: false,
+    writingLang: "es"
+  };
 
   // ===== Helpers =====
 
@@ -297,6 +317,7 @@
     if (page === "lessons") { lessonListPage(container, context); return; }
     if (page === "vocab" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1)); return; }
     if (page === "pron" && window.AppSpanishPron) { AppSpanishPron.route(container, context, subParts.slice(1)); return; }
+    if (page === "exam" && window.AppExamEngine) { AppExamEngine.route(container, context, subParts.slice(1), EXAM_PROFILE); return; }
 
     if (page === "lesson") {
       const unit = findUnit(subParts[1]);

@@ -13,6 +13,7 @@
  *   AppSpeech.onStatusChange(fn)   -> fn(status) runs when the voices load
  *   AppSpeech.speakSpanish("Hola") -> says it in Spanish (Spanish course, 0.10.0)
  *   AppSpeech.getSpanishStatus()   -> "ok", "no-voice", "unsupported" or "checking"
+ *   AppSpeech.speakLinesSpanish(lines, onDone) -> a dialogue in Spanish (0.10.3)
  *
  * Spanish voice: the course teaches neutral Latin American Spanish, so a
  * Latin American voice is preferred (es-US, es-MX, es-419, then any other
@@ -129,6 +130,28 @@
     window.speechSynthesis.speak(utterance);
   }
 
+  /**
+   * Reads a Spanish dialogue line by line, like speakLines (speaker B gets a
+   * higher voice). `onDone` runs when the last line ends.
+   */
+  function speakLinesSpanish(lines, onDone) {
+    if (!isSupported) { if (onDone) onDone(); return; }
+    if (!spanishVoice) spanishVoice = findSpanishVoice();
+    window.speechSynthesis.cancel();
+    lines.forEach(function (entry, index) {
+      const utterance = new SpeechSynthesisUtterance(entry.line);
+      utterance.lang = spanishVoice ? spanishVoice.lang : SPANISH_LANGUAGE;
+      utterance.rate = SPEAKING_RATE;
+      utterance.pitch = SPEAKER_PITCH[entry.who] || 1;
+      if (spanishVoice) utterance.voice = spanishVoice;
+      if (index === lines.length - 1 && onDone) {
+        utterance.onend = onDone;
+        utterance.onerror = onDone;
+      }
+      window.speechSynthesis.speak(utterance);
+    });
+  }
+
   /** "ok" when a Spanish voice exists; otherwise the same states as the Slovak voice. */
   function getSpanishStatus() {
     if (!isSupported) return "unsupported";
@@ -175,6 +198,7 @@
     getStatus: function () { return status; },
     onStatusChange: function (listener) { listeners.push(listener); },
     speakSpanish: speakSpanish,
+    speakLinesSpanish: speakLinesSpanish,
     getSpanishStatus: getSpanishStatus
   };
 })();

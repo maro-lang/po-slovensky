@@ -54,6 +54,7 @@
         understood: {}, // exercises swiped as understood: { "lesson:a1-1#3": "2026-11-30" } (exercise-marks.js)
         studySeconds: {}, // seconds with the app open per day: { "2026-11-23": 1520 }
         exams: {}, // mock exam results: { "a2-1": { reading: { percent, date }, …, writingTexts: [] } }
+        esExams: {}, // Spanish course mock test results, same shape (0.10.3)
         lastExam: null // { testId, percent, partsDone, date }: shown to friends
       }
     };

@@ -14,6 +14,13 @@
  * Results are saved in progress.exams[testId][partId] and the average of the
  * parts done goes to progress.lastExam (shown in the friends' table).
  *
+ * Since 0.10.3 the same screens also run the A1 mock test of the Spanish
+ * course (screens-spanish.js calls AppExamEngine.route with its own profile):
+ * a "profile" says where the texts, the tests, the voice, the addresses and
+ * the saved results come from. The Slovak profile below is the default; the
+ * Spanish one keeps its results apart and never touches progress.lastExam
+ * (the friends' table shows the Slovak exams only).
+ *
  * Depends on: data/exam-a2.js (AppData.exams), ui.js, i18n.js, speech.js,
  * screens.js (AppScreens.parts) and quiz.js (AppQuiz.shuffled, speakButton).
  */
@@ -23,11 +30,34 @@
 
   const el = AppUI.el;
   const icon = AppUI.icon;
-  const t = AppText.t;
+
+  // ===== Profile: Slovak exams by default, the Spanish course's test on request =====
+
+  const SLOVAK_PROFILE = {
+    text: function (key, fillIns) { return AppText.t(key, fillIns); },
+    lang: function () { return AppText.getLanguage(); },  // language of instructions and checklists
+    tests: function () { return AppData.exams.TESTS; },
+    passPercent: function () { return AppData.exams.PASS_PERCENT; },
+    levels: ["A1", "A2", "B1"],                             // order of the groups on the start page
+    base: "module/exam",                                     // address of the start page
+    homeRoute: "home",                                       // where the start page's back arrow goes
+    speak: function (text) { AppSpeech.speak(text); },
+    speakLines: function (lines) { AppSpeech.speakLines(lines); },
+    resultsKey: "exams",                                     // progress.exams[testId][partId]
+    updatesLastExam: true,                                   // progress.lastExam, for the friends' table
+    writingLang: "sk"                                        // language of the learner's written text
+  };
+
+  let profile = SLOVAK_PROFILE;
+
+  /** Text of the current profile (base language for Slovak, Slovak for the Spanish course). */
+  function t(key, fillIns) { return profile.text(key, fillIns); }
+
+  /** Round "listen" button that reads a text with the current profile's voice. */
+  function speakButton(text) { return AppQuiz.speakButton(text, null, profile.speak, t("common.listen")); }
 
   // ===== Configuration =====
 
-  const LEVELS = ["A1", "A2", "B1"]; // order of the groups on the start page
   const MAX_PLAYS = 2; // each recording can be heard twice, as in the real exam
   const POINTS_PER_RIGHT_ANSWER = 10;
   const CHOICE_LETTERS = ["a", "b", "c", "d"];
@@ -44,10 +74,10 @@
 
   // ===== Data helpers =====
 
-  function lang() { return AppText.getLanguage(); }
+  function lang() { return profile.lang(); }
 
   function findTest(testId) {
-    return AppData.exams.TESTS.find(function (test) { return test.id === testId; });
+    return profile.tests().find(function (test) { return test.id === testId; });
   }
 
   function findPart(test, partId) {
@@ -57,9 +87,10 @@
   /** The saved results of one test (created empty if missing). */
   function testResults(context, testId) {
     const progress = context.getData().progress;
-    if (!progress.exams) progress.exams = {};
-    if (!progress.exams[testId]) progress.exams[testId] = {};
-    return progress.exams[testId];
+    const key = profile.resultsKey;
+    if (!progress[key]) progress[key] = {};
+    if (!progress[key][testId]) progress[key][testId] = {};
+    return progress[key][testId];
   }
 
   /** Average of the parts of a test done so far: { percent, partsDone, partsTotal } or null. */
@@ -76,6 +107,7 @@
     results[partId] = { percent: percent, date: new Date().toISOString().slice(0, 10) };
     const summary = testSummary(results, test);
     const progress = context.getData().progress;
+    if (!profile.updatesLastExam) { context.saveData(); return; } // Spanish course: kept apart
     progress.lastExam = {
       testId: test.id, level: test.level, percent: summary.percent,
       partsDone: summary.partsDone, partsTotal: summary.partsTotal, date: results[partId].date
@@ -87,7 +119,7 @@
 
   /** "68 %" with a colour class: pass (≥ 60 %) or not yet. */
   function percentBadge(percent) {
-    const passed = percent >= AppData.exams.PASS_PERCENT;
+    const passed = percent >= profile.passPercent();
     return el("span", { className: "score-badge " + (passed ? "score-badge--pass" : "score-badge--fail") }, [percent + " %"]);
   }
 
@@ -112,7 +144,7 @@
       const summary = testSummary(testResults(context, test.id), test);
       const finished = summary && summary.partsDone === summary.partsTotal;
       return el("li", {}, [
-        el("button", { className: "list-row", "data-test": test.id, onClick: function () { context.navigate("module/exam/test/" + test.id); } }, [
+        el("button", { className: "list-row", "data-test": test.id, onClick: function () { context.navigate(profile.base + "/test/" + test.id); } }, [
           el("span", { className: "chip" + (finished ? " chip--done" : "") }, [String(test.number)]),
           el("span", { className: "list-row__text" }, [
             el("span", { className: "list-row__title" }, [t("exam.testTitle", { level: test.level, n: test.number })]),
@@ -126,8 +158,8 @@
 
     // One group per level, each with a note on where its format comes from.
     const groups = [];
-    LEVELS.forEach(function (level) {
-      const tests = AppData.exams.TESTS.filter(function (test) { return test.level === level; });
+    profile.levels.forEach(function (level) {
+      const tests = profile.tests().filter(function (test) { return test.level === level; });
       if (!tests.length) return;
       groups.push(
         parts.sectionLabel(t("exam.levelTitle", { level: level })),
@@ -137,12 +169,12 @@
     });
 
     container.append(
-      parts.buildHeader(t("exam.title"), "home", context),
+      parts.buildHeader(t("exam.title"), profile.homeRoute, context),
       el("section", { className: "content" }, [
         el("div", { className: "card field" }, [
           el("p", { className: "today-card__title" }, [t("exam.realTitle")]),
           el("p", { className: "muted" }, [t("exam.realBody")]),
-          el("p", { className: "muted small note-inline" }, [t("exam.passNote", { percent: AppData.exams.PASS_PERCENT })])
+          el("p", { className: "muted small note-inline" }, [t("exam.passNote", { percent: profile.passPercent() })])
         ]),
       ].concat(groups, [
         el("p", { className: "muted small note" }, [t("exam.moreSoon")])
@@ -162,7 +194,7 @@
       const partId = part.id;
       const result = results[partId];
       return el("li", {}, [
-        el("button", { className: "list-row", "data-part": partId, onClick: function () { context.navigate("module/exam/test/" + test.id + "/" + partId); } }, [
+        el("button", { className: "list-row", "data-part": partId, onClick: function () { context.navigate(profile.base + "/test/" + test.id + "/" + partId); } }, [
           el("span", { className: "list-row__text" }, [
             el("span", { className: "list-row__title" }, [t("exam.part." + partId)]),
             el("span", { className: "list-row__subtitle" }, [
@@ -178,11 +210,11 @@
     const summaryCard = summary ? el("div", { className: "card field exam-summary" }, [
       el("p", { className: "muted small" }, [t("exam.average", { done: summary.partsDone, total: summary.partsTotal })]),
       el("p", { className: "exam-summary__value" }, [percentBadge(summary.percent)]),
-      el("p", { className: "muted small" }, [t(summary.percent >= AppData.exams.PASS_PERCENT ? "exam.goodSign" : "exam.keepGoing")])
+      el("p", { className: "muted small" }, [t(summary.percent >= profile.passPercent() ? "exam.goodSign" : "exam.keepGoing")])
     ]) : null;
 
     container.append(
-      parts.buildHeader(t("exam.testTitle", { level: test.level, n: test.number }), "module/exam", context),
+      parts.buildHeader(t("exam.testTitle", { level: test.level, n: test.number }), profile.base, context),
       el("section", { className: "content" }, [
         el("p", { className: "muted" }, [t("exam.testIntro")]),
         summaryCard,
@@ -242,7 +274,7 @@
     button.addEventListener("click", function () {
       if (!unlimited) playsLeft--;
       label();
-      AppSpeech.speakLines(lines);
+      profile.speakLines(lines);
     });
     label();
     return { element: button, unlock: function () { unlimited = true; label(); } };
@@ -305,7 +337,7 @@
         transcripts.push(hidden);
         children.push(hidden);
       }
-      children.push(el("p", { className: "exam-question" }, [number + ". " + (item.question || item.sk)]), optionsRow);
+      children.push(el("p", { className: "exam-question" }, [number + ". " + (item.question || item.sk || item.es)]), optionsRow);
       return el("div", { className: "card field exam-item" }, children);
     }
 
@@ -359,7 +391,7 @@
         el("p", { className: "quiz__score" }, [t("common.score", { correct: right, total: questions.length })]),
         el("p", {}, [percentBadge(percent)]),
         el("p", { className: "muted small" }, [t(isListening ? "exam.reviewListening" : "exam.reviewReading")]),
-        el("button", { className: "btn btn--block", type: "button", onClick: function () { context.navigate("module/exam/test/" + test.id); } }, [t("exam.backToTest")])
+        el("button", { className: "btn btn--block", type: "button", onClick: function () { context.navigate(profile.base + "/test/" + test.id); } }, [t("exam.backToTest")])
       ]));
       resultArea.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -370,7 +402,7 @@
     });
 
     container.append(
-      parts.buildHeader(t("exam.part." + part.id), "module/exam/test/" + test.id, context),
+      parts.buildHeader(t("exam.part." + part.id), profile.base + "/test/" + test.id, context),
       timer.element,
       body,
       parts.buildBottomNav("home", context)
@@ -410,14 +442,14 @@
   function savedCard(context, test, percent) {
     return el("div", { className: "card quiz__result" }, [
       el("p", {}, [percentBadge(percent)]),
-      el("button", { className: "btn btn--block", type: "button", onClick: function () { context.navigate("module/exam/test/" + test.id); } }, [t("exam.backToTest")])
+      el("button", { className: "btn btn--block", type: "button", onClick: function () { context.navigate(profile.base + "/test/" + test.id); } }, [t("exam.backToTest")])
     ]);
   }
 
   /** A model answer: text (line breaks kept) and a button to hear it. */
   function modelAnswer(text) {
     return el("div", { className: "exam-model" }, [
-      el("div", { className: "exam-model__head" }, [el("span", { className: "muted small" }, [t("exam.model")]), AppQuiz.speakButton(text.replace(/\n/g, " "))]),
+      el("div", { className: "exam-model__head" }, [el("span", { className: "muted small" }, [t("exam.model")]), speakButton(text.replace(/\n/g, " "))]),
       el("div", {}, text.split("\n").map(function (line) { return el("p", { className: "sk-cell" }, [line]); }))
     ]);
   }
@@ -435,7 +467,7 @@
 
     part.tasks.forEach(function (task, index) {
       const counter = el("p", { className: "muted small exam-counter" });
-      const area = el("textarea", { className: "exam-textarea", rows: "7", lang: "sk", spellcheck: "false", "aria-label": t("exam.yourText") });
+      const area = el("textarea", { className: "exam-textarea", rows: "7", lang: profile.writingLang, spellcheck: "false", "aria-label": t("exam.yourText") });
       area.value = savedTexts[index] || "";
 
       /** Shows "23 words (20–35)" and marks it when out of range. */
@@ -487,7 +519,7 @@
     });
 
     container.append(
-      parts.buildHeader(t("exam.part.writing"), "module/exam/test/" + test.id, context),
+      parts.buildHeader(t("exam.part.writing"), profile.base + "/test/" + test.id, context),
       timer.element,
       body,
       parts.buildBottomNav("home", context)
@@ -537,7 +569,7 @@
           body.append(el("div", { className: "card field exam-item" }, [
             el("div", { className: "exam-model__head" }, [
               el("p", { className: "exam-question" }, [(index + 1) + ". " + item.question]),
-              AppQuiz.speakButton(item.question)
+              speakButton(item.question)
             ]),
             revealModel(item.model)
           ]));
@@ -558,7 +590,7 @@
           body.append(el("div", { className: "card field exam-item" }, [
             el("div", { className: "exam-model__head" }, [
               el("span", { className: "muted small" }, [t("exam.examinerLine", { n: index + 1 })]),
-              AppQuiz.speakButton(turn.line)
+              speakButton(turn.line)
             ]),
             lineText,
             showText,
@@ -579,7 +611,7 @@
     const timer = timerBar(part.minutes, function () { AppUI.showToast(t("exam.timeUp")); });
 
     container.append(
-      parts.buildHeader(t("exam.part.speaking"), "module/exam/test/" + test.id, context),
+      parts.buildHeader(t("exam.part.speaking"), profile.base + "/test/" + test.id, context),
       timer.element,
       body,
       parts.buildBottomNav("home", context)
@@ -587,6 +619,15 @@
   }
 
   // ===== Router for this module =====
+
+  /**
+   * Draws the exam screen for `subParts` with a profile: the Slovak one by
+   * default, or the one passed by another module (the Spanish course).
+   */
+  function routeWithProfile(container, context, subParts, chosenProfile) {
+    profile = chosenProfile ? Object.assign({}, SLOVAK_PROFILE, chosenProfile) : SLOVAK_PROFILE;
+    route(container, context, subParts);
+  }
 
   function route(container, context, subParts) {
     stopTimer(); // a part left half-way stops counting
@@ -607,10 +648,13 @@
   }
 
   window.AppModuleScreens = window.AppModuleScreens || {};
-  window.AppModuleScreens.exam = route;
+  window.AppModuleScreens.exam = function (container, context, subParts) { routeWithProfile(container, context, subParts, null); };
 
-  // Leaving the exam module (e.g. with the bottom bar) also stops the timer.
+  // Used by the Spanish course (screens-spanish.js) for its A1 mock test.
+  window.AppExamEngine = { route: routeWithProfile };
+
+  // Leaving the exam screens (e.g. with the bottom bar) also stops the timer.
   window.addEventListener("hashchange", function () {
-    if (window.location.hash.indexOf("#/module/exam") !== 0) { stopTimer(); AppSpeech.stop(); }
+    if (window.location.hash.indexOf("#/" + profile.base) !== 0) { stopTimer(); AppSpeech.stop(); }
   });
 })();
