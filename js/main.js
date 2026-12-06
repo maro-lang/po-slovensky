@@ -24,7 +24,7 @@
   // ===== Configuration =====
 
   // Shown in Settings. Keep it equal to CACHE_VERSION in sw.js.
-  const APP_VERSION = "0.10.1";
+  const APP_VERSION = "0.10.2";
 
   // How often to ask the server for a new version while the app stays open.
   const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;

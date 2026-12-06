@@ -13,10 +13,12 @@
  *   lesson/<unitId>             -> one lesson: phrases, grammar, tip
  *   lesson/<unitId>/practice    -> the lesson's exercises (shared quiz)
  *   vocab/…                     -> vocabulary A1 (0.10.1, screens-spanish-vocab.js)
- *   pron | exam                 -> parts still to come ("Pripravujeme" page)
+ *   pron/…                      -> pronunciation (0.10.2, screens-spanish-pron.js)
+ *   exam                        -> part still to come ("Pripravujeme" page)
  *
  * Progress: each lesson is a section "es-lesson:<unitId>" (and, since 0.10.1,
- * each vocabulary deck a section "es-deck:<deckId>") in
+ * each vocabulary deck a section "es-deck:<deckId>", and since 0.10.2 each
+ * pronunciation topic a section "es-pron:<topicId>") in
  * progress.completed (marked with the button or by swiping every exercise as
  * understood). The course has its own A1 bar; the Slovak A1/A2/B1 bars on the
  * home screen do not count these sections (see progress.js).
@@ -40,7 +42,7 @@
   const PARTS = [
     { id: "lessons", symbol: "A1", titleKey: "spanish.lessons", subtitleKey: "spanish.lessonsSub", ready: true },
     { id: "vocab", symbol: "abc", titleKey: "spanish.vocab", subtitleKey: "spanish.vocabSub", ready: true },
-    { id: "pron", symbol: "ñ", titleKey: "spanish.pron", subtitleKey: "spanish.pronSub", ready: false },
+    { id: "pron", symbol: "ñ", titleKey: "spanish.pron", subtitleKey: "spanish.pronSub", ready: true },
     { id: "exam", symbol: "✓", titleKey: "spanish.exam", subtitleKey: "spanish.examSub", ready: false }
   ];
 
@@ -58,10 +60,13 @@
     return "es-lesson:" + unit.id;
   }
 
-  /** All sections of the course: its lessons and (0.10.1) its vocabulary decks. Later stages add sounds… */
+  /** All sections of the course: lessons, vocabulary decks (0.10.1) and pronunciation topics (0.10.2). */
   function courseSections() {
     const decks = AppData.spanish.DECKS || [];
-    return units().map(sectionKey).concat(decks.map(function (deck) { return "es-deck:" + deck.id; }));
+    const sounds = AppData.spanish.PRONUNCIATION || [];
+    return units().map(sectionKey)
+      .concat(decks.map(function (deck) { return "es-deck:" + deck.id; }))
+      .concat(sounds.map(function (topic) { return "es-pron:" + topic.id; }));
   }
 
   /** { done, total, percent } of the course, from the sections marked as completed. */
@@ -116,6 +121,7 @@
       const decks = AppData.spanish.DECKS || [];
       const fillIns = part.id === "lessons" ? { count: units().length }
         : part.id === "vocab" ? { count: decks.reduce(function (sum, deck) { return sum + deck.cards.length; }, 0), decks: decks.length }
+        : part.id === "pron" ? { count: (AppData.spanish.PRONUNCIATION || []).length }
         : null;
       const subtitle = t(part.subtitleKey, fillIns);
       return el("li", {}, [
@@ -290,6 +296,7 @@
 
     if (page === "lessons") { lessonListPage(container, context); return; }
     if (page === "vocab" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1)); return; }
+    if (page === "pron" && window.AppSpanishPron) { AppSpanishPron.route(container, context, subParts.slice(1)); return; }
 
     if (page === "lesson") {
       const unit = findUnit(subParts[1]);

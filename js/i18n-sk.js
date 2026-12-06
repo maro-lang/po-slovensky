@@ -61,7 +61,7 @@
     "spanish.vocab": "Slovná zásoba",
     "spanish.vocabSub": "{count} slov v {decks} balíčkoch, s opakovaním",
     "spanish.pron": "Výslovnosť",
-    "spanish.pronSub": "Zvuky španielčiny",
+    "spanish.pronSub": "{count} tém so zvukmi a počúvaním",
     "spanish.exam": "Skúška A1",
     "spanish.examSub": "Cvičný test s časom",
     "spanish.soon": "čoskoro",
@@ -97,7 +97,15 @@
     "vocab.hard": "Ťažké",
     "vocab.known": "Vedel(a) som",
     "vocab.finished": "Hotovo! Zopakovali ste {count} kartičiek.",
-    "vocab.deckDone": "Všetky slová balíčka ste už videli: balíček je označený ako dokončený."
+    "vocab.deckDone": "Všetky slová balíčka ste už videli: balíček je označený ako dokončený.",
+
+    // --- Pronunciation (0.10.2) ---
+    "pron.title": "Výslovnosť",
+    "pron.intro": "Ťuknite na slovo a vypočujte si ho. Pod slovom je jeho význam a ako znie, napísané po slovensky. Keď tému zvládnete, označte ju ako dokončenú.",
+    "pron.soundsLike": "znie ako: {sounds}",
+    "pron.practice": "Precvičiť počúvanie",
+    "pron.practiceTitle": "Počúvanie",
+    "pron.listenChoose": "Vypočujte si slovo a vyberte, ako sa píše"
   };
 
   // ===== Functions =====
