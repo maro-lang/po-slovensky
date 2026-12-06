@@ -24,6 +24,7 @@
  *
  * Every text is Slovak (AppTextSk). Depends on: data/spanish-vocabulary-a1.js
  * (AppData.spanish.DECKS), i18n-sk.js, ui.js, speech.js, srs.js (AppSRS),
+ * screens-spanish.js (AppSpanishCourse.voiceNotice),
  * screens.js (AppScreens.parts), screens-review.js (AppReview.picture),
  * quiz.js (AppQuiz.shuffled) and progress.js (AppProgress).
  */
@@ -144,6 +145,7 @@
     container.append(
       parts.buildHeader(t("vocab.title"), "module/spanish", context),
       el("section", { className: "content", lang: "sk" }, [
+        AppSpanishCourse.voiceNotice(),
         el("p", { className: "muted" }, [t("vocab.intro")]),
         el("button", {
           className: "btn btn--block",

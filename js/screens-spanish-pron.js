@@ -13,7 +13,8 @@
  *
  * Depends on: data/spanish-pronunciation.js (AppData.spanish.PRONUNCIATION…),
  * i18n-sk.js, ui.js, speech.js, screens.js (AppScreens.parts), quiz.js
- * (AppQuiz) and progress.js (AppProgress).
+ * (AppQuiz), progress.js (AppProgress) and screens-spanish.js
+ * (AppSpanishCourse.voiceNotice).
  */
 
 (function () {
@@ -60,6 +61,7 @@
     container.append(
       parts.buildHeader(t("pron.title"), "module/spanish", context),
       el("section", { className: "content", lang: "sk" }, [
+        AppSpanishCourse.voiceNotice(),
         el("p", { className: "muted" }, [t("pron.intro")]),
         el("button", { className: "btn btn--block", onClick: function () { context.navigate(BASE_ROUTE + "/practice"); } },
           [AppUI.icon("play"), t("pron.practice")])

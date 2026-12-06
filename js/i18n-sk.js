@@ -11,6 +11,8 @@
  * How to use:
  *   AppTextSk.t("spanish.title")                  -> "Španielčina"
  *   AppTextSk.t("common.question", { n: 2, total: 8 }) -> "Otázka 2 z 8"
+ *   "{count:kartičku|kartičky|kartičiek}" -> the noun form that goes with the
+ *   number in `count` (Slovak: 1 / 2-4 / 0 and 5+), since 0.10.4
  * The shared screens (quiz.js, exercise-marks.js, progress.js) accept this
  * function as their text source, so their buttons appear in Slovak too.
  *
@@ -36,7 +38,7 @@
     "common.next": "Ďalej",
     "common.finish": "Zobraziť výsledok",
     "common.score": "{correct} z {total} správne",
-    "common.pointsEarned": "+{points} bodov",
+    "common.pointsEarned": "+{points} {points:bod|body|bodov}",
     "common.back": "Späť",
     "common.retry": "Znova",
     "common.bestScore": "Najlepší výsledok: {correct} z {total}",
@@ -96,7 +98,7 @@
     "vocab.again": "Nevedel(a) som",
     "vocab.hard": "Ťažké",
     "vocab.known": "Vedel(a) som",
-    "vocab.finished": "Hotovo! Zopakovali ste {count} kartičiek.",
+    "vocab.finished": "Hotovo! Zopakovali ste {count} {count:kartičku|kartičky|kartičiek}.",
     "vocab.deckDone": "Všetky slová balíčka ste už videli: balíček je označený ako dokončený.",
 
     // --- Pronunciation (0.10.2) ---
@@ -129,7 +131,7 @@
     "exam.minutes": "{minutes} min",
     "exam.autoScored": "vyhodnotí sa samo",
     "exam.selfScored": "hodnotíte sa sami",
-    "exam.average": "Priemer z {done} z {total} častí",
+    "exam.average": "Priemer hotových častí ({done} z {total})",
     "exam.goodSign": "Ste na dobrej ceste k tejto úrovni.",
     "exam.keepGoing": "Zatiaľ to nestačí na hranicu úspechu. Zopakujte si lekcie a skúste to znova.",
     "exam.true": "Verdadero (pravda)",
@@ -141,7 +143,7 @@
     "exam.reviewListening": "Správne odpovede sú nazeleno a nahrávky si teraz môžete prečítať a vypočuť bez obmedzenia.",
     "exam.backToTest": "Späť na test",
     "exam.yourText": "Váš text",
-    "exam.wordCount": "{words} slov (od {min} do {max})",
+    "exam.wordCount": "{words} {words:slovo|slová|slov} (od {min} do {max})",
     "exam.model": "Vzorová odpoveď",
     "exam.selfCheckTitle": "Sebahodnotenie",
     "exam.selfCheckHint": "Porovnajte svoj text so vzorovou odpoveďou a označte, čo ste urobili dobre. Buďte k sebe úprimní: je to vaše cvičenie.",
@@ -162,9 +164,26 @@
   function t(key, fillIns) {
     const text = TEXTS[key] || key;
     if (!fillIns) return text;
-    return text.replace(/\{(\w+)\}/g, function (wholeMatch, name) {
-      return name in fillIns ? String(fillIns[name]) : wholeMatch;
-    });
+    return text
+      // {name:one|few|many} -> the noun form for the number in fillIns[name]
+      .replace(/\{(\w+):([^|}]+)\|([^|}]+)\|([^}]+)\}/g, function (wholeMatch, name, one, few, many) {
+        return name in fillIns ? pluralForm(Number(fillIns[name]), one, few, many) : wholeMatch;
+      })
+      // {name} -> the value itself
+      .replace(/\{(\w+)\}/g, function (wholeMatch, name) {
+        return name in fillIns ? String(fillIns[name]) : wholeMatch;
+      });
+  }
+
+  /**
+   * Slovak nouns after a number: 1 -> "kartičku", 2 to 4 -> "kartičky",
+   * 0 and 5 or more -> "kartičiek". Only the number itself counts (21 takes
+   * the "many" form in Slovak: "21 kartičiek").
+   */
+  function pluralForm(number, one, few, many) {
+    if (number === 1) return one;
+    if (number >= 2 && number <= 4) return few;
+    return many;
   }
 
   // ===== Public interface =====

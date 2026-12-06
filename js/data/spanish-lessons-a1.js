@@ -48,7 +48,7 @@ window.AppData = window.AppData || {};
         { es: "Buenas tardes.", sk: "Dobrý deň. (popoludní)" },
         { es: "Buenas noches.", sk: "Dobrý večer. / Dobrú noc." },
         { es: "Adiós.", sk: "Dovidenia. / Zbohom." },
-        { es: "Hasta luego.", sk: "Do videnia. / Uvidíme sa." },
+        { es: "Hasta luego.", sk: "Uvidíme sa. / Zatiaľ ahoj." },
         { es: "Hasta mañana.", sk: "Do zajtra." },
         { es: "Gracias.", sk: "Ďakujem." },
         { es: "Muchas gracias.", sk: "Ďakujem pekne." },
@@ -78,7 +78,7 @@ window.AppData = window.AppData || {};
         { type: "meaning", es: "¿Cómo está usted?", options: ["Ako sa máte?", "Ako sa voláte?", "Odkiaľ ste?", "Kde ste?"], answer: 0 },
         { type: "fill", es: "Bien, gracias. ¿Y ___?", options: ["tú", "yo", "usted es", "sí"], answer: 0 },
         { type: "say", prompt: { sk: "Je 15:00 a vchádzate do obchodu. Čo poviete?" }, options: ["Buenas tardes.", "Buenos días.", "Buenas noches.", "Hasta mañana."], answer: 0 },
-        { type: "listen", es: "Hasta luego.", options: ["Do videnia.", "Dobrý deň.", "Ďakujem.", "Ako sa máš?"], answer: 0 },
+        { type: "listen", es: "Hasta luego.", options: ["Uvidíme sa.", "Dobrý deň.", "Ďakujem.", "Ako sa máš?"], answer: 0 },
         { type: "say", prompt: { sk: "Oslovujete pani na úrade. Ako sa jej opýtate, ako sa má?" }, options: ["¿Cómo está usted?", "¿Cómo estás?", "¿Y tú?", "¿Cómo están ustedes?"], answer: 0 }
       ]
     },

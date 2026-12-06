@@ -45,7 +45,8 @@
     speakLines: function (lines) { AppSpeech.speakLines(lines); },
     resultsKey: "exams",                                     // progress.exams[testId][partId]
     updatesLastExam: true,                                   // progress.lastExam, for the friends' table
-    writingLang: "sk"                                        // language of the learner's written text
+    writingLang: "sk",                                       // language of the learner's written text
+    notice: function () { return null; }                     // optional warning at the top of the pages
   };
 
   let profile = SLOVAK_PROFILE;
@@ -171,6 +172,7 @@
     container.append(
       parts.buildHeader(t("exam.title"), profile.homeRoute, context),
       el("section", { className: "content" }, [
+        profile.notice(),
         el("div", { className: "card field" }, [
           el("p", { className: "today-card__title" }, [t("exam.realTitle")]),
           el("p", { className: "muted" }, [t("exam.realBody")]),
@@ -342,6 +344,7 @@
     }
 
     let number = 0;
+    if (isListening) { const warning = profile.notice(); if (warning) body.append(warning); }
     part.tasks.forEach(function (task) {
       body.append(el("p", { className: "exam-instruction" }, [task.instruction[lang()]]));
       if (task.text) body.append(textCard(task.text));
@@ -560,6 +563,8 @@
   function speakingPart(container, context, test, part) {
     const parts = AppScreens.parts;
     const body = el("section", { className: "content exam-part" });
+    const warning = profile.notice();
+    if (warning) body.append(warning);
 
     part.tasks.forEach(function (task) {
       body.append(el("p", { className: "exam-instruction" }, [task.instruction[lang()]]));

@@ -63,7 +63,8 @@
     speakLines: function (lines) { AppSpeech.speakLinesSpanish(lines); },
     resultsKey: "esExams",
     updatesLastExam: false,
-    writingLang: "es"
+    writingLang: "es",
+    notice: function () { return voiceNotice(); }               // warning when the phone has no Spanish voice
   };
 
   // ===== Helpers =====
@@ -351,5 +352,7 @@
   });
 
   // Shared with the tests.
-  window.AppSpanishCourse = { courseStats: courseStats, buildQuestions: buildQuestions };
+  // voiceNotice is shared since 0.10.4: vocabulary, pronunciation and the mock
+  // test show the same "no Spanish voice" warning as the lessons.
+  window.AppSpanishCourse = { courseStats: courseStats, buildQuestions: buildQuestions, voiceNotice: voiceNotice };
 })();
