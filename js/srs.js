@@ -16,7 +16,9 @@
  *   AppSRS.allDecks(data)                 -> built-in decks + the learner's own
  *   AppSRS.deckStats(deck, data)          -> { due, fresh, learned, total }
  *   AppSRS.buildSession(decks, data, oneDeck) -> list of cards to review now
- *   AppSRS.grade(card, "known"|"hard"|"again", data) -> updates the card's state
+ *   AppSRS.grade(card, "known"|"hard"|"again", data, options) -> updates the card's state;
+ *                                           options.countNew === false: a new card does not use up
+ *                                           the daily limit (the Spanish course keeps its own, 0.10.1)
  *   AppSRS.noteDifficulty(cardId, answer, data) -> remembers the last answer if it was
  *                                           "hard" or "again" (forgets it on "known")
  *   AppSRS.difficultyOf(cardId, data)     -> "again" (red), "hard" (yellow) or "" 
@@ -121,13 +123,18 @@
     return due.concat(fresh.slice(0, newLimit));
   }
 
-  /** Records the learner's answer for one card and schedules its next review. */
-  function grade(entry, answer, data) {
+  /**
+   * Records the learner's answer for one card and schedules its next review.
+   * `options.countNew` false: a new card is not counted for the Slovak daily
+   * limit (the Spanish course counts its own new cards, see screens-spanish-vocab.js).
+   */
+  function grade(entry, answer, data, options) {
     const progress = data.progress;
     const state = stateOf(entry.id, data);
+    const countNew = !options || options.countNew !== false;
 
     // Count new cards introduced today (for the daily limit).
-    if (state.box === 0) {
+    if (state.box === 0 && countNew) {
       const record = progress.newToday && progress.newToday.date === today() ? progress.newToday : { date: today(), count: 0 };
       record.count++;
       progress.newToday = record;

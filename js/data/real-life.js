@@ -364,7 +364,7 @@ window.AppData = window.AppData || {};
         { who: "B", sk: "Ty sa maj!", es: "¡Igualmente!", en: "You too!" }
       ],
       words: [
-        { sk: "čau", es: "hola / chau", en: "hi / bye" },
+        { sk: "čau", es: "hola / chao", en: "hi / bye" },
         { sk: "Ide to.", es: "Ahí ando.", en: "Not bad." },
         { sk: "jasné", es: "claro", en: "sure" },
         { sk: "nevadí", es: "no importa, no hay problema", en: "never mind, no problem" },

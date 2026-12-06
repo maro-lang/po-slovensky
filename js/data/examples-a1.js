@@ -97,7 +97,7 @@
       "hudba": [["Hudba je príliš hlasná.", "La música está demasiado fuerte.", "The music is too loud."], ["Akú hudbu počúvaš?", "¿Qué música escuchas?", "What music do you listen to?"]]
     },
     "greetings": {
-      "ahoj": [["Ahoj, ja som Maro.", "Hola, soy Maro.", "Hi, I'm Maro."], ["Tak ahoj, vidíme sa!", "Bueno, chau, ¡nos vemos!", "OK, bye, see you!"]],
+      "ahoj": [["Ahoj, ja som Maro.", "Hola, soy Maro.", "Hi, I'm Maro."], ["Tak ahoj, vidíme sa!", "Bueno, chao, ¡nos vemos!", "OK, bye, see you!"]],
       "dobrý deň": [["Dobrý deň, mám rezerváciu.", "Buenos días, tengo una reserva.", "Hello, I have a booking."], ["Dobrý deň, chcel by som lístok do Viedne.", "Buenos días, quisiera un boleto a Viena.", "Good day, I'd like a ticket to Vienna."]],
       "dobré ráno": [["Dobré ráno, máš čerstvú kávu?", "Buenos días, ¿tienes café recién hecho?", "Good morning, do you have fresh coffee?"], ["Dobré ráno všetkým!", "¡Buenos días a todos!", "Good morning, everyone!"]],
       "dobrý večer": [["Dobrý večer, vitajte v našej reštaurácii.", "Buenas noches, bienvenidos a nuestro restaurante.", "Good evening, welcome to our restaurant."], ["Dobrý večer, pán sused.", "Buenas noches, señor vecino.", "Good evening, neighbour."]],
@@ -246,7 +246,7 @@
     "fruit-veg": {
       "ovocie": [["Ovocie kupujem na trhu.", "Compro la fruta en el mercado.", "I buy fruit at the market."], ["Deti jedia ovocie na desiatu.", "Los niños comen fruta a media mañana.", "The children eat fruit as a snack."]],
       "zelenina": [["Zelenina je v chladničke dole.", "La verdura está abajo en el refrigerador.", "The vegetables are at the bottom of the fridge."], ["Zeleninu pestujeme v záhrade.", "Cultivamos verduras en el jardín.", "We grow vegetables in the garden."]],
-      "banán": [["Banány sú ešte zelené.", "Las bananas todavía están verdes.", "The bananas are still green."], ["Dám si banán po tréningu.", "Después del entrenamiento me como una banana.", "I'll have a banana after training."]],
+      "banán": [["Banány sú ešte zelené.", "Los plátanos todavía están verdes.", "The bananas are still green."], ["Dám si banán po tréningu.", "Después del entrenamiento me como un plátano.", "I'll have a banana after training."]],
       "pomaranč": [["Pomaranč je sladký.", "La naranja es dulce.", "The orange is sweet."], ["Vytlačím si pomaranč.", "Me exprimo una naranja.", "I'll squeeze an orange."]],
       "citrón": [["Ryba s citrónom je výborná.", "El pescado con limón es excelente.", "Fish with lemon is excellent."], ["Citrón je veľmi kyslý.", "El limón es muy ácido.", "The lemon is very sour."]],
       "jahoda": [["Jahodová zmrzlina, prosím.", "Helado de fresa, por favor.", "Strawberry ice cream, please."], ["Jahody zbierame v júni.", "Recogemos fresas en junio.", "We pick strawberries in June."]],

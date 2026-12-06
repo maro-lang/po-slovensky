@@ -38,7 +38,7 @@ window.AppData = window.AppData || {};
         en: "How to say hello, goodbye and thank you, informally (ty) and formally (vy)."
       },
       phrases: [
-        { sk: "Ahoj!", es: "¡Hola! / ¡Chau! (informal)", en: "Hi! / Bye! (informal)" },
+        { sk: "Ahoj!", es: "¡Hola! / ¡Chao! (informal)", en: "Hi! / Bye! (informal)" },
         { sk: "Dobrý deň!", es: "¡Buenos días! / ¡Buenas tardes! (formal)", en: "Hello! / Good day! (formal)" },
         { sk: "Dobré ráno!", es: "¡Buenos días! (temprano)", en: "Good morning!" },
         { sk: "Dobrý večer!", es: "¡Buenas noches! (al llegar)", en: "Good evening!" },

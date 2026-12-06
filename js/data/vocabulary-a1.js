@@ -16,7 +16,7 @@
       id: "greetings", level: "A1", icon: "🙋",
       title: { sk: "Pozdravy a zdvorilosť", es: "Saludos y cortesía", en: "Greetings and courtesy" },
       cards: [
-        { sk: "ahoj", icon: "👋", es: "hola / chau", en: "hi / bye", ex: { sk: "Ahoj, ako sa máš?", es: "Hola, ¿cómo estás?", en: "Hi, how are you?" } },
+        { sk: "ahoj", icon: "👋", es: "hola / chao", en: "hi / bye", ex: { sk: "Ahoj, ako sa máš?", es: "Hola, ¿cómo estás?", en: "Hi, how are you?" } },
         { sk: "dobrý deň", icon: "🌞", es: "buenos días / buenas tardes", en: "hello / good day", ex: { sk: "Dobrý deň, pani Nováková.", es: "Buenos días, señora Nováková.", en: "Good day, Mrs Nováková." } },
         { sk: "dobré ráno", icon: "🌅", es: "buenos días (temprano)", en: "good morning", ex: { sk: "Dobré ráno, ako ste sa vyspali?", es: "Buenos días, ¿cómo durmió?", en: "Good morning, how did you sleep?" } },
         { sk: "dobrý večer", icon: "🌆", es: "buenas noches (al llegar)", en: "good evening", ex: { sk: "Dobrý večer, máte voľný stôl?", es: "Buenas noches, ¿tienen una mesa libre?", en: "Good evening, do you have a free table?" } },

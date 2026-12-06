@@ -621,4 +621,7 @@
 
   window.AppModuleScreens = window.AppModuleScreens || {};
   window.AppModuleScreens.review = route;
+
+  // Shared with the Spanish course's vocabulary (screens-spanish-vocab.js, 0.10.1).
+  window.AppReview = { picture: picture };
 })();

@@ -59,7 +59,7 @@
     "spanish.lessons": "Lekcie A1",
     "spanish.lessonsSub": "{count} lekcií s frázami, gramatikou a cvičeniami",
     "spanish.vocab": "Slovná zásoba",
-    "spanish.vocabSub": "Kartičky so slovami A1",
+    "spanish.vocabSub": "{count} slov v {decks} balíčkoch, s opakovaním",
     "spanish.pron": "Výslovnosť",
     "spanish.pronSub": "Zvuky španielčiny",
     "spanish.exam": "Skúška A1",
@@ -77,7 +77,27 @@
     "spanish.practice": "Precvičiť lekciu",
     "spanish.whatMeans": "Čo to znamená?",
     "spanish.complete": "Doplňte vetu",
-    "spanish.listenChoose": "Vypočujte si a vyberte"
+    "spanish.listenChoose": "Vypočujte si a vyberte",
+
+    // --- Vocabulary (0.10.1) ---
+    "vocab.title": "Slovná zásoba A1",
+    "vocab.intro": "Uvidíte slovo po slovensky. Spomeňte si na španielske, potom si ho ukážte a ohodnoťte, ako ste ho vedeli: aplikácia vám slovo pripomenie práve vtedy, keď ho začnete zabúdať.",
+    "vocab.reviewToday": "Opakovať dnes ({count})",
+    "vocab.nothingToday": "Dnes nemáte čo opakovať. Otvorte balíček a naučte sa nové slová.",
+    "vocab.newLimit": "Nové slová na dnes: {count} (najviac {limit} denne pri spoločnom opakovaní; v balíčku sa môžete naučiť všetky).",
+    "vocab.decks": "Balíčky",
+    "vocab.stats": "{due} na opakovanie · {fresh} nových · {learned} naučených",
+    "vocab.cards": "Slová (ťuknutím si vypočujete španielčinu)",
+    "vocab.study": "Učiť sa balíček",
+    "vocab.studyAll": "Zopakovať celý balíček",
+    "vocab.sessionTitle": "Opakovanie",
+    "vocab.left": "Zostáva: {count}",
+    "vocab.show": "Ukázať po španielsky",
+    "vocab.again": "Nevedel(a) som",
+    "vocab.hard": "Ťažké",
+    "vocab.known": "Vedel(a) som",
+    "vocab.finished": "Hotovo! Zopakovali ste {count} kartičiek.",
+    "vocab.deckDone": "Všetky slová balíčka ste už videli: balíček je označený ako dokončený."
   };
 
   // ===== Functions =====
