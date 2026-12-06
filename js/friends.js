@@ -17,7 +17,8 @@
  *   parts done, level and number of parts; examPercent -1 = no exam yet),
  *   streak (days in a row), updatedAt (server time).
  *   Since 0.11.0 also course ("sk" = learns Slovak, "es" = learns Spanish)
- *   and esA1 (percent of the Spanish course). For someone in the Spanish
+ *   and esA1 (percent of the Spanish course, level A1); since 0.12.5 esA2
+ *   (level A2 of the Spanish course). For someone in the Spanish
  *   course, the exam fields hold their Spanish mock test. A group can mix
  *   both courses; the chat is shared by everyone.
  *
@@ -192,9 +193,9 @@
     return best;
   }
 
-  /** Percent of the Spanish course completed (0 when the course is missing). */
-  function spanishPercent(data) {
-    const stats = window.AppSpanishCourse ? AppSpanishCourse.courseStats(data) : null;
+  /** Percent of one level of the Spanish course completed (0 when the course is missing). */
+  function spanishPercent(data, level) {
+    const stats = window.AppSpanishCourse ? AppSpanishCourse.courseStats(data, level) : null;
     return (stats && stats.percent) || 0;
   }
 
@@ -210,7 +211,8 @@
 
     return {
       course: learnsSpanish ? "es" : "sk",
-      esA1: Math.min(spanishPercent(data), 100),
+      esA1: Math.min(spanishPercent(data, "A1"), 100),
+      esA2: Math.min(spanishPercent(data, "A2"), 100),
       nickname: data.settings.nickname.trim().slice(0, 20),
       a1: levelPercent("A1"),
       a2: levelPercent("A2"),
@@ -244,6 +246,34 @@
     return uploadInProgress;
   }
 
+  // Fields added to the row after the first version, newest first. Until the
+  // access rules that know a field are published in the Firebase console, a
+  // row carrying it is refused; the upload then tries again without the
+  // newest group of fields, and so on, so older rules still get a row.
+  const NEWER_FIELDS = [
+    ["esA2"],              // 0.12.5: Spanish course, level A2
+    ["course", "esA1"]     // 0.11.0: which course, Spanish course A1
+  ];
+
+  /** True when Firebase refused the write because of the access rules. */
+  function isRefused(error) {
+    return Boolean(error) && (error.code === "permission-denied" || /permission/i.test(error.message || ""));
+  }
+
+  /**
+   * Writes the row; when the rules refuse it, drops the newest fields
+   * (NEWER_FIELDS, starting at `step`) and tries again.
+   */
+  function sendWithFallback(api, reference, row, step) {
+    return api.setDoc(reference, row).catch(function (error) {
+      const fields = NEWER_FIELDS[step];
+      if (!isRefused(error) || !fields) throw error;
+      const olderRow = Object.assign({}, row);
+      fields.forEach(function (field) { delete olderRow[field]; });
+      return sendWithFallback(api, reference, olderRow, step + 1);
+    });
+  }
+
   /** Does the actual upload. */
   function sendRow(data) {
     const group = data.settings.friends && data.settings.friends.groupCode;
@@ -256,18 +286,7 @@
 
     return connect().then(function (session) {
       const reference = session.api.doc(session.db, "groups", group, "players", session.uid);
-      const row = buildRow(data, session.api);
-      return session.api.setDoc(reference, row).catch(function (error) {
-        // Until the new access rules are published in the Firebase console,
-        // a row with the 0.11.0 fields is refused: send the older row instead.
-        const refused = error && (error.code === "permission-denied" || /permission/i.test(error.message || ""));
-        if (refused && "course" in row) {
-          delete row.course;
-          delete row.esA1;
-          return session.api.setDoc(reference, row);
-        }
-        throw error;
-      });
+      return sendWithFallback(session.api, reference, buildRow(data, session.api), 0);
     }).then(function () {
       lastUploadAt = Date.now();
     }).catch(function (error) {
