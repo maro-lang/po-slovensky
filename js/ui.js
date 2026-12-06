@@ -66,6 +66,7 @@
     ],
     chevronRight: [["path", "M10 6l6 6-6 6"]],
     back: [["path", "M15 6l-6 6 6 6"]],
+    arrowLeft: [["path", "M19 12H5M11 6l-6 6 6 6"]], // bottom-bar "Back" button (0.12.2)
     download: [["path", "M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"]],
     upload: [["path", "M12 20V9M7.5 13.5 12 9l4.5 4.5M5 4h14"]],
     clock: [["circle", 12, 12, 8], ["path", "M12 8v4l2.5 2.5"]],

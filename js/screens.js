@@ -56,10 +56,27 @@
 
   /**
    * Bottom navigation bar shared by the main screens:
-   * Home | Chat | Friends | Settings. activeRoute is the item to highlight.
+   * Back | Home | Chat | Friends | Settings. activeRoute is the item to highlight.
    * The same in both courses: Friends and Chat are shared by everyone.
+   *
+   * Back (0.12.2) does exactly what the arrow at the top of the screen does,
+   * but within reach of the thumb. It is greyed out when the screen has no
+   * top arrow (the home page). The bar is built before or after the header
+   * depending on the screen, so the button looks the arrow up when tapped,
+   * and syncBottomBack() (called whenever the page changes) keeps it
+   * enabled or disabled.
    */
   function buildBottomNav(activeRoute, context) {
+    const backButton = el("button", {
+      className: "bottom-nav__item bottom-nav__back",
+      type: "button",
+      disabled: true,
+      onClick: function () {
+        const topArrow = document.querySelector(".header__back");
+        if (topArrow) topArrow.click();
+      }
+    }, [icon("arrowLeft"), el("span", {}, [t("nav.back")])]);
+
     const items = [
       { route: "home", label: t("nav.home"), iconName: "home" },
       { route: "module/friends/chat", label: t("nav.chat"), iconName: "chat" },
@@ -67,14 +84,28 @@
       { route: "settings", label: t("nav.settings"), iconName: "settings" }
     ];
 
-    return el("nav", { className: "bottom-nav", "aria-label": "Main" }, items.map(function (item) {
+    const routeButtons = items.map(function (item) {
       const isActive = item.route === activeRoute;
       return el("button", {
         className: "bottom-nav__item" + (isActive ? " bottom-nav__item--active" : ""),
         "aria-current": isActive ? "page" : null,
         onClick: function () { context.navigate(item.route); }
       }, [icon(item.iconName), el("span", {}, [item.label])]);
-    }));
+    });
+
+    return el("nav", { className: "bottom-nav", "aria-label": "Main" }, [backButton].concat(routeButtons));
+  }
+
+  /**
+   * Enables the bottom-bar Back button when the screen has a back arrow at
+   * the top, and disables it otherwise. main.js calls it every time the page
+   * content changes.
+   */
+  function syncBottomBack() {
+    const hasTopArrow = Boolean(document.querySelector(".header__back"));
+    document.querySelectorAll(".bottom-nav__back").forEach(function (button) {
+      button.disabled = !hasTopArrow;
+    });
   }
 
   /** Grey uppercase label above a group of cards. */
@@ -420,6 +451,7 @@
     home: home,
     module: module,
     settings: settings,
+    syncBottomBack: syncBottomBack,
     // Shared pieces, used by the module screen files.
     parts: {
       buildHeader: buildHeader,

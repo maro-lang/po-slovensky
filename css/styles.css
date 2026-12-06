@@ -180,6 +180,8 @@ p { margin: 0; }
   cursor: pointer;
 }
 .bottom-nav__item--active { color: var(--accent); }
+/* Back (0.12.2): faded when there is no previous screen (home page). */
+.bottom-nav__item:disabled { opacity: 0.3; cursor: default; }
 
 /* ===== 5. Cards and lists ===== */
 

@@ -34,6 +34,8 @@
  * mark the exercise as understood (it moves a little to the right and gets a
  * thin outline) and left to un-mark it. Arrow keys do the same when the box
  * has the keyboard focus. The marks are kept by exercise-marks.js (AppMarks).
+ * Since 0.12.2 a right answer also marks the exercise as understood (a wrong
+ * one leaves the mark as it was); swiping left still un-marks it.
  *
  * Depends on: ui.js (AppUI), i18n.js (AppText), speech.js (AppSpeech),
  * screens.js (AppScreens.parts for the header and navigation bar),
@@ -172,6 +174,10 @@
 
     box.classList.add("swipe-card");
     settle();
+
+    // Lets the quiz redraw the box when the mark changes for another reason
+    // (a right answer marks the exercise, since 0.12.2).
+    return { refresh: settle };
   }
 
   // ===== Quiz flow =====
@@ -217,6 +223,10 @@
         el("p", { className: "muted small" }, [tx("common.question", { n: currentIndex + 1, total: questions.length })])
       );
 
+      // Filled in below when the exercise can be marked as understood.
+      let swipeBox = null;
+      let redrawMark = null;
+
       // The prompt: instruction, Slovak text and/or a listen button.
       const promptCard = el("div", { className: "card quiz__prompt" }, [
         el("p", { className: "muted" }, [question.prompt])
@@ -239,13 +249,14 @@
         const drawHint = function () {
           hint.textContent = AppMarks.isMarked(context.getData(), question.markKey) ? tx("marks.hintMarked") : tx("marks.hint");
         };
-        makeSwipeable(promptCard,
+        swipeBox = makeSwipeable(promptCard,
           function () { return AppMarks.isMarked(context.getData(), question.markKey); },
           function (marked) { AppMarks.setMarked(context, question.markKey, marked); drawHint(); });
         promptCard.setAttribute("aria-label", tx("marks.boxLabel"));
         promptCard.dataset.markKey = question.markKey; // lets tests (and debugging) find the exercise
         drawHint();
         body.append(hint);
+        redrawMark = function () { swipeBox.refresh(); drawHint(); };
       }
 
       // The options. After one is chosen, all are locked and coloured.
@@ -265,6 +276,13 @@
       function answer(chosenIndex) {
         const isRight = chosenIndex === question.answerIndex;
         if (isRight) correctCount++;
+
+        // A right answer counts as "understood" (0.12.2): before, only a swipe
+        // did, and learners who answered well saw "0 of 8 understood".
+        if (isRight && question.markKey && !AppMarks.isMarked(context.getData(), question.markKey)) {
+          AppMarks.setMarked(context, question.markKey, true);
+          redrawMark();
+        }
 
         optionButtons.forEach(function (button, index) {
           button.disabled = true;

@@ -1,6 +1,7 @@
 /*
  * exercise-marks.js — Exercises the learner marks as "understood" by
- * swiping them to the right in a practice (swipe left to un-mark).
+ * swiping them to the right in a practice (swipe left to un-mark). Since
+ * 0.12.2 a right answer in the practice marks the exercise too (quiz.js).
  *
  * Which exercises can be marked (each has a fixed place in the data, so its
  * mark can be found again the next time):

@@ -45,7 +45,7 @@
 
     "marks.count": "Pochopené cvičenia: {done} z {total}",
     "marks.short": "{done}/{total} pochopených",
-    "marks.hint": "→ Keď cvičeniu rozumiete, posuňte rámček doprava.",
+    "marks.hint": "→ Správnou odpoveďou sa cvičenie označí ako pochopené. Označiť ho môžete aj posunutím rámčeka doprava.",
     "marks.hintMarked": "✓ Pochopené. Posunutím doľava značku zrušíte.",
     "marks.boxLabel": "Cvičenie. Posunutím doprava ho označíte ako pochopené, doľava značku zrušíte.",
     "marks.sectionComplete": "Všetkým cvičeniam rozumiete: lekcia je označená ako dokončená.",

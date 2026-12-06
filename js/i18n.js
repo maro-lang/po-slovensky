@@ -246,7 +246,7 @@
       "progress.markCompleted": "Marcar como completada",
       "marks.count": "Ejercicios entendidos: {done} de {total}",
       "marks.short": "{done}/{total} entendidos",
-      "marks.hint": "→ Desliza el recuadro a la derecha si ya entendiste este ejercicio.",
+      "marks.hint": "→ Si respondes bien, el ejercicio queda marcado como entendido. También puedes deslizar el recuadro a la derecha.",
       "marks.hintMarked": "✓ Entendido. Desliza a la izquierda para desmarcarlo.",
       "marks.boxLabel": "Ejercicio. Desliza a la derecha para marcarlo como entendido, a la izquierda para desmarcarlo.",
       "marks.sectionComplete": "Entendiste todos los ejercicios: quedó marcada como completada.",
@@ -347,6 +347,7 @@
       "real.you": "Tú",
       "real.other": "Otro",
 
+      "nav.back": "Atrás",
       "nav.home": "Inicio",
       "nav.chat": "Chat",
       "nav.friends": "Amigos",
@@ -571,7 +572,7 @@
       "progress.markCompleted": "Mark as completed",
       "marks.count": "Exercises understood: {done} of {total}",
       "marks.short": "{done}/{total} understood",
-      "marks.hint": "→ Swipe the box to the right once you understand this exercise.",
+      "marks.hint": "→ A right answer marks this exercise as understood. You can also swipe the box to the right.",
       "marks.hintMarked": "✓ Understood. Swipe left to un-mark it.",
       "marks.boxLabel": "Exercise. Swipe right to mark it as understood, left to un-mark it.",
       "marks.sectionComplete": "You understood every exercise: it is now marked as completed.",
@@ -672,6 +673,7 @@
       "real.you": "You",
       "real.other": "Them",
 
+      "nav.back": "Back",
       "nav.home": "Home",
       "nav.chat": "Chat",
       "nav.friends": "Friends",
@@ -776,6 +778,7 @@
       "update.available": "K dispozícii je nová verzia aplikácie.",
       "update.reload": "Aktualizovať",
 
+      "nav.back": "Späť",
       "nav.home": "Domov",
       "nav.chat": "Chat",
       "nav.friends": "Priatelia",

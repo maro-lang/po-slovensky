@@ -24,7 +24,7 @@
   // ===== Configuration =====
 
   // Shown in Settings. Keep it equal to CACHE_VERSION in sw.js.
-  const APP_VERSION = "0.12.1";
+  const APP_VERSION = "0.12.2";
 
   // How often to ask the server for a new version while the app stays open.
   const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
@@ -268,6 +268,10 @@
 
   if (appData.settings.baseLanguage) AppText.setLanguage(appData.settings.baseLanguage);
   window.addEventListener("hashchange", renderCurrentRoute);
+  // Keep the bottom-bar Back button in step with the top arrow (0.12.2):
+  // some screens redraw parts of the page without changing the address
+  // (exam parts, quiz result…), so the whole page is watched.
+  new MutationObserver(AppScreens.syncBottomBack).observe(document.getElementById("app"), { childList: true, subtree: true });
   window.addEventListener("online", function () { syncLeaderboard(true); }); // internet is back
   // When the app leaves the screen, send the latest study time.
   document.addEventListener("visibilitychange", function () { if (document.hidden) syncLeaderboard(true); });
