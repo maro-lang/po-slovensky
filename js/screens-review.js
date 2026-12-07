@@ -3,7 +3,11 @@
  *
  * Addresses (after #/module/review):
  *   (nothing)          -> word search, today's summary (with the level
- *                         chooser All / A1 / A2 / B1), the topic decks and "My decks"
+ *                         chooser All / A1 / A2 / B1) and the decks of the
+ *                         chosen level. Since 0.14.4 a level shows only its
+ *                         own decks (the home entries "Vocabulary A1/A2/B1"
+ *                         open this page on their level); "All" shows every
+ *                         level plus "My decks".
  *   deck/<id>          -> one deck: its cards; own decks can be edited here
  *   deck/<id>/<n>      -> the same deck with card number n highlighted
  *                         (where a search result leads)
@@ -260,6 +264,8 @@
     const decks = AppSRS.allDecks(data);
     const reviewLevel = chosenReviewLevel(data);
     const session = AppSRS.buildSession(decksForReview(data), data);
+    // Levels whose decks are listed: only the chosen one, or all of them.
+    const shownLevels = reviewLevel === "all" ? AppProgress.LEVELS : [reviewLevel];
 
     const deckRow = function (deck) {
       return el("li", {}, [
@@ -308,8 +314,9 @@
       ]),
       el("p", { className: "muted small note" }, [t("review.howItWorks", { count: AppSRS.NEW_CARDS_PER_DAY })]),
     ].concat(
-      // Built-in decks, one list per level (A1, A2, B1); levels without decks are skipped.
-      AppProgress.LEVELS.reduce(function (blocks, level) {
+      // Built-in decks, one list per level shown: the chosen level only, or
+      // A1, A2 and B1 with "All". Levels without decks are skipped.
+      shownLevels.reduce(function (blocks, level) {
         const levelDecks = builtIn.filter(function (deck) { return deck.level === level; });
         if (levelDecks.length) {
           blocks.push(parts.sectionLabel(t("review.levelDecks", { level: level, count: levelDecks.length })),
@@ -317,19 +324,22 @@
         }
         return blocks;
       }, [])
-    ).concat([
+    ).concat(reviewLevel !== "all" ? [] : [
+      // Own decks have no level: they are listed (and created) under "All".
       parts.sectionLabel(t("review.myDecks")),
       own.length ? el("ul", { className: "card list" }, own.map(deckRow)) : null,
       el("div", { className: "card" + (own.length ? " card--spaced" : "") }, [newDeckForm]),
       hasReadingDeck ? null : el("button", {
         className: "btn btn--secondary btn--block",
         onClick: function () { createDeck(t("review.readingDeckName"), context); }
-      }, [t("review.createReadingDeck")]),
+      }, [t("review.createReadingDeck")])
+    ]).concat([
       el("p", { className: "muted small note" }, [t("review.credits")])
     ]));
 
     container.append(
-      parts.buildHeader(t("review.title"), "home", context),
+      // With one level chosen the page is that level's vocabulary ("Vocabulary A1").
+      parts.buildHeader(reviewLevel === "all" ? t("review.title") : t("home.entry.vocab", { level: reviewLevel }), "home", context),
       el("section", { className: "content" }, [buildSearch(context, [restOfPage]), restOfPage]),
       parts.buildBottomNav("home", context)
     );
