@@ -272,7 +272,8 @@
   /**
    * Main screen: greeting, a card with two counters (minutes today and
    * streak), progress bars, phrases of the day, then (since 0.13.0) one list
-   * per level A1 / A2 / B1 in the order to learn it, and Friends.
+   * per level A1 / A2 / B1 in the order to learn it, the "Search words"
+   * button (0.14.5, opens the global search of js/screens-review.js) and Friends.
    * The header already says "Ahoj!", so the greeting uses the nickname
    * ("Ahoj, Mariano!") or, without one, "Vitaj!" (welcome).
    */
@@ -344,6 +345,13 @@
         sectionLabel(t("home.phrasesTitle")),
         phrasesCard
       ].concat(levelLists, [
+        // Global word search (every level and own decks), right above Friends.
+        el("button", {
+          className: "btn btn--secondary btn--block home-search",
+          type: "button",
+          "data-home-search": "",
+          onClick: function () { context.navigate("module/review/search"); }
+        }, [icon("search"), t("home.search")]),
         sectionLabel(t("home.friendsTitle")),
         el("ul", { className: "card list" }, [buildModuleRow(friendsModule, context)])
       ])),

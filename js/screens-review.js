@@ -7,10 +7,16 @@
  *                         chosen level. Since 0.14.4 a level shows only its
  *                         own decks (the home entries "Vocabulary A1/A2/B1"
  *                         open this page on their level); "All" shows every
- *                         level plus "My decks".
+ *                         level plus "My decks". Since 0.14.5 the search box
+ *                         of a level only searches that level's decks.
+ *   search             -> global word search (0.14.5): every deck of every
+ *                         level plus own decks. Opened from the "Search
+ *                         words" button on the home screen.
  *   deck/<id>          -> one deck: its cards; own decks can be edited here
  *   deck/<id>/<n>      -> the same deck with card number n highlighted
  *                         (where a search result leads)
+ *   deck/<id>/<n>/search -> the same, reached from the global search: its
+ *                         back arrow returns to the global search page
  *   session            -> review session with every deck of the chosen level
  *                         (settings.reviewLevel; "all" also includes own decks)
  *   session/<deckId>   -> review session with one deck (cards due and new ones)
@@ -135,9 +141,11 @@
   // Most results shown at once; with more, the learner is asked to type more letters.
   const MAX_SEARCH_RESULTS = 50;
 
-  // Text in the search box. Kept outside the page so it is still there when
-  // the learner opens a deck from a result and comes back.
-  let lastSearch = "";
+  // Text in each search box, by scope ("A1", "A2", "B1", "all" or "global").
+  // Kept outside the page so it is still there when the learner opens a deck
+  // from a result and comes back. One text per scope, so a search made in
+  // "Vocabulary A1" does not show up in the global search, and vice versa.
+  const lastSearchByScope = {};
 
   /**
    * Lower case without accents or háčeks, so "zena" finds "žena",
@@ -165,8 +173,8 @@
   }
 
   /**
-   * Every card (of every deck, built-in and own) whose Slovak word or meaning
-   * in the current language matches the search. Best matches first, then in
+   * Every card of the given decks whose Slovak word or meaning in the
+   * current language matches the search. Best matches first, then in
    * Slovak alphabetical order. Each result is { deck, card, index, rank }.
    */
   function searchCards(decks, searchText) {
@@ -192,8 +200,12 @@
     return difficulty ? " phrase-row--" + difficulty : "";
   }
 
-  /** One search result: drawing, word, meaning, its deck and a speaker button. */
-  function searchResultRow(result, context) {
+  /**
+   * One search result: drawing, word, meaning, its deck and a speaker button.
+   * `fromGlobalSearch` makes the opened deck's back arrow return to the
+   * global search page instead of the review page.
+   */
+  function searchResultRow(result, context, fromGlobalSearch) {
     const deck = result.deck;
     const card = result.card;
     const deckTitle = deck.title ? deck.title[lang()] : deck.name;
@@ -203,7 +215,7 @@
       el("button", {
         type: "button",
         className: "search-hit__open",
-        onClick: function () { context.navigate("module/review/deck/" + deck.id + "/" + result.index); }
+        onClick: function () { context.navigate("module/review/deck/" + deck.id + "/" + result.index + (fromGlobalSearch ? "/search" : "")); }
       }, [
         el("span", { className: "phrase-row__sk" }, [card.sk]),
         el("span", { className: "muted small" }, [meaningOf(card)]),
@@ -214,20 +226,35 @@
   }
 
   /**
+   * Decks searched by a search box of the given scope: one level's built-in
+   * decks ("A1", "A2", "B1"), or every deck, own decks included ("all" and
+   * "global").
+   */
+  function decksForSearch(scope, data) {
+    const decks = AppSRS.allDecks(data);
+    if (AppProgress.LEVELS.indexOf(scope) < 0) return decks;
+    return decks.filter(function (deck) { return !deck.custom && deck.level === scope; });
+  }
+
+  /**
    * The search box and the place where its results appear. While there is
    * text in the box, the rest of the page (`pageBlocks`) is hidden so the
    * results sit right under the box, above the phone's keyboard.
+   * `scope` says which decks are searched (see decksForSearch); with a level
+   * the box and its messages name that level ("Search A1…").
    */
-  function buildSearch(context, pageBlocks) {
-    const decks = AppSRS.allDecks(context.getData());
+  function buildSearch(context, pageBlocks, scope) {
+    const decks = decksForSearch(scope, context.getData());
+    const isLevel = AppProgress.LEVELS.indexOf(scope) >= 0;
     const results = el("div", { className: "search-results", "aria-live": "polite" });
     const input = el("input", {
       type: "search", id: "word-search", autocomplete: "off", spellcheck: "false",
-      enterkeyhint: "search", placeholder: t("review.searchPlaceholder"),
-      "aria-label": t("review.searchLabel"),
-      onInput: function () { lastSearch = input.value; drawResults(); }
+      enterkeyhint: "search", "data-search-scope": scope,
+      placeholder: isLevel ? t("review.searchPlaceholderLevel", { level: scope }) : t("review.searchPlaceholder"),
+      "aria-label": isLevel ? t("review.searchLabelLevel", { level: scope }) : t("review.searchLabel"),
+      onInput: function () { lastSearchByScope[scope] = input.value; drawResults(); }
     });
-    input.value = lastSearch;
+    input.value = lastSearchByScope[scope] || "";
 
     /** Redraws the results for the current text (and shows or hides the rest of the page). */
     function drawResults() {
@@ -238,7 +265,8 @@
 
       const found = searchCards(decks, text);
       if (!found.length) {
-        results.append(el("p", { className: "muted search-results__count" }, [t("review.searchNone", { text: text })]));
+        const noneText = isLevel ? t("review.searchNoneLevel", { text: text, level: scope }) : t("review.searchNone", { text: text });
+        results.append(el("p", { className: "muted search-results__count" }, [noneText]));
         return;
       }
       const shown = found.slice(0, MAX_SEARCH_RESULTS);
@@ -247,13 +275,37 @@
         : (found.length === 1 ? t("review.searchCountOne") : t("review.searchCount", { count: found.length }));
       results.append(
         el("p", { className: "muted small search-results__count" }, [countText]),
-        el("ul", { className: "card list" }, shown.map(function (result) { return searchResultRow(result, context); }))
+        el("ul", { className: "card list" }, shown.map(function (result) { return searchResultRow(result, context, scope === "global"); }))
       );
     }
 
     // Draw at once if the learner comes back with text already in the box.
     drawResults();
     return el("div", { className: "search-block" }, [el("div", { className: "card field" }, [input]), results]);
+  }
+
+  // ===== Global search page (0.14.5) =====
+
+  /**
+   * Search in every deck: A1, A2, B1 and own decks. Opened from the
+   * "Search words" button on the home screen; its back arrow returns there.
+   */
+  function searchPage(container, context) {
+    const parts = AppScreens.parts;
+    // Short note under the box; hidden while results are shown.
+    const note = el("p", { className: "muted small note", "data-global-search-note": "" }, [t("review.globalSearchNote")]);
+    const search = buildSearch(context, [note], "global");
+
+    container.append(
+      parts.buildHeader(t("review.globalSearchTitle"), "home", context),
+      el("section", { className: "content" }, [search, note]),
+      parts.buildBottomNav("home", context)
+    );
+
+    // Open the keyboard at once on a fresh search; not when the learner
+    // comes back from a deck with results already on screen.
+    const input = search.querySelector("input");
+    if (!input.value) requestAnimationFrame(function () { input.focus(); });
   }
 
   // ===== Start page =====
@@ -340,7 +392,8 @@
     container.append(
       // With one level chosen the page is that level's vocabulary ("Vocabulary A1").
       parts.buildHeader(reviewLevel === "all" ? t("review.title") : t("home.entry.vocab", { level: reviewLevel }), "home", context),
-      el("section", { className: "content" }, [buildSearch(context, [restOfPage]), restOfPage]),
+      // The search box covers the decks listed below: one level, or all of them.
+      el("section", { className: "content" }, [buildSearch(context, [restOfPage], reviewLevel), restOfPage]),
       parts.buildBottomNav("home", context)
     );
   }
@@ -359,8 +412,10 @@
   /**
    * One deck. `foundIndex` (optional) is the number of a card to highlight
    * and scroll to, when the learner arrives from a search result.
+   * `backRoute` (optional) is where the back arrow leads; the review page
+   * by default, the global search page when the learner came from there.
    */
-  function deckPage(container, context, deck, foundIndex) {
+  function deckPage(container, context, deck, foundIndex, backRoute) {
     const parts = AppScreens.parts;
     const data = context.getData();
     const stats = AppSRS.deckStats(deck, data);
@@ -427,7 +482,7 @@
     }
 
     container.append(
-      parts.buildHeader(title, "module/review", context),
+      parts.buildHeader(title, backRoute || "module/review", context),
       el("section", { className: "content" }, content),
       parts.buildBottomNav("home", context)
     );
@@ -621,7 +676,12 @@
       const deck = findDeck(subParts[1], context);
       // Optional card number (from a search result); anything else is ignored.
       const foundIndex = /^\d+$/.test(subParts[2] || "") ? Number(subParts[2]) : -1;
-      if (deck) { deckPage(container, context, deck, foundIndex); return; }
+      // "/search" at the end: the learner came from the global search page.
+      const backRoute = subParts[3] === "search" ? "module/review/search" : null;
+      if (deck) { deckPage(container, context, deck, foundIndex, backRoute); return; }
+    } else if (page === "search") {
+      searchPage(container, context);
+      return;
     } else if (page === "session") {
       sessionPage(container, context, subParts[1], subParts[2] === "all");
       return;
