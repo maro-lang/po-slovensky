@@ -203,9 +203,76 @@
     ]);
   }
 
+  // ===== Home screen entries by level (0.13.0) =====
+
+  /** Numbers shown in the subtitle of one home entry of a level. */
+  function levelEntryCounts(kind, level) {
+    const ofLevel = function (list) { return list.filter(function (item) { return item.level === level; }); };
+    if (kind === "lessons") return { count: ofLevel(AppData.lessons.UNITS).length };
+    if (kind === "vocab") {
+      const decks = ofLevel(AppData.vocabulary.DECKS);
+      return { decks: decks.length, cards: decks.reduce(function (sum, deck) { return sum + deck.cards.length; }, 0).toLocaleString(AppText.getLanguage()) };
+    }
+    if (kind === "verbs") return { count: AppData.verbs ? ofLevel(AppData.verbs.VERBS).length : 0 };
+    if (kind === "exam") return { count: ofLevel(AppData.exams.TESTS).length };
+    return null;
+  }
+
+  /** Title and subtitle of one home entry; some read differently per level or count. */
+  function levelEntryTexts(kind, level) {
+    const counts = levelEntryCounts(kind, level) || {};
+    const fill = Object.assign({ level: level }, counts);
+    if (kind === "exam") {
+      const many = counts.count > 1;
+      return { title: t(many ? "home.entry.exams" : "home.entry.exam", fill), subtitle: t(many ? "home.entry.examsSub" : "home.entry.examSub", fill) };
+    }
+    if (kind === "verbs") return { title: t("home.entry.verbs", fill), subtitle: t("home.entry.verbsSub." + level, fill) };
+    return { title: t("home.entry." + kind, fill), subtitle: t("home.entry." + kind + "Sub", fill) };
+  }
+
+  /** Opens what one home entry stands for, filtered to its level where the module has levels. */
+  function openLevelEntry(kind, level, context) {
+    if (kind === "vocab") {
+      // The review page keeps its own level chooser: open it on this level.
+      context.getData().settings.reviewLevel = level;
+      context.saveData();
+      context.navigate("module/review");
+      return;
+    }
+    const routes = {
+      pronunciation: "module/pronunciation",
+      lessons: "module/lessons/level/" + level,
+      verbs: "module/verbs/level/" + level,
+      cases: "module/cases",
+      real: "module/real",
+      exam: "module/exam/level/" + level
+    };
+    context.navigate(routes[kind]);
+  }
+
+  /** One row of a level's list on the home screen. */
+  function buildLevelEntryRow(entry, level, context) {
+    const texts = levelEntryTexts(entry.kind, level);
+    return el("li", {}, [
+      el("button", {
+        className: "list-row",
+        "data-home-entry": level + "-" + entry.kind,
+        onClick: function () { openLevelEntry(entry.kind, level, context); }
+      }, [
+        el("span", { className: "chip", "aria-hidden": "true" }, [entry.symbol]),
+        el("span", { className: "list-row__text" }, [
+          el("span", { className: "list-row__title" }, [texts.title]),
+          el("span", { className: "list-row__subtitle" }, [texts.subtitle])
+        ]),
+        el("span", { className: "list-row__chevron" }, [icon("chevronRight")])
+      ])
+    ]);
+  }
+
   /**
    * Main screen: greeting, a card with two counters (minutes today and
-   * streak), progress bars, phrases of the day and the module list.
+   * streak), progress bars, phrases of the day, then (since 0.13.0) one list
+   * per level A1 / A2 / B1 in the order to learn it, and Friends.
    * The header already says "Ahoj!", so the greeting uses the nickname
    * ("Ahoj, Mariano!") or, without one, "Vitaj!" (welcome).
    */
@@ -247,12 +314,19 @@
       ]);
     }));
 
-    // The Spanish course is not a module of the Slovak course (0.11.0).
-    const baseLanguage = data.settings.baseLanguage;
-    const slovakModules = AppModules.ALL.filter(function (module) { return AppModules.isAvailableIn(module, baseLanguage); });
-    const moduleList = el("ul", { className: "card list" }, slovakModules.map(function (module) {
-      return buildModuleRow(module, context);
-    }));
+    // Since 0.13.0 everything is listed by level (as in the Spanish course):
+    // one label and one list per level, each entry in the order to learn it
+    // (AppModules.LEVEL_PLAN), then Friends.
+    const levelLists = [];
+    AppProgress.LEVELS.forEach(function (level) {
+      levelLists.push(
+        sectionLabel(t("lessons.level", { level: level })),
+        el("ul", { className: "card list", "data-home-level": level }, AppModules.LEVEL_PLAN[level].map(function (entry) {
+          return buildLevelEntryRow(entry, level, context);
+        }))
+      );
+    });
+    const friendsModule = AppModules.findById("friends");
 
     container.append(
       buildHeader(t("app.name"), null, context),
@@ -268,10 +342,11 @@
           })])
         ]),
         sectionLabel(t("home.phrasesTitle")),
-        phrasesCard,
-        sectionLabel(t("home.modulesTitle")),
-        moduleList
-      ]),
+        phrasesCard
+      ].concat(levelLists, [
+        sectionLabel(t("home.friendsTitle")),
+        el("ul", { className: "card list" }, [buildModuleRow(friendsModule, context)])
+      ])),
       buildBottomNav("home", context)
     );
   }

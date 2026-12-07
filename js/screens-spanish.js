@@ -16,14 +16,18 @@
  *   vocab/…                     -> vocabulary A1 (0.10.1, screens-spanish-vocab.js)
  *   vocab-a2/…                  -> vocabulary A2 (0.12.1, same screens, level A2)
  *   exam-a2/…                   -> A2 mock tests (0.12.3), EXAM_PROFILE_A2
+ *   lessons-b1                  -> list of the B1 lessons (0.14.0)
+ *   vocab-b1/…                  -> vocabulary B1 (0.14.1, same screens, level B1)
+ *   exam-b1/…                   -> B1 mock tests (0.14.2), EXAM_PROFILE_B1
  *   pron/…                      -> pronunciation (0.10.2, screens-spanish-pron.js)
  *   exam/…                      -> A1 mock test (0.10.3), drawn by the shared
  *                                  exam screens (screens-exam.js) with EXAM_PROFILE
  *
- * Levels (0.12.0): the course has A1 and A2. The main page shows one bar
- * and one list of parts per level. A2 vocabulary since 0.12.1; the three A2
- * mock tests since 0.12.3 (exam-a2/…, the same exam screens with
- * EXAM_PROFILE_A2).
+ * Levels (0.12.0): the course has A1 and A2, and B1 since 0.14.0. The main
+ * page shows one bar and one list of parts per level. A2 vocabulary since
+ * 0.12.1; the three A2 mock tests since 0.12.3 (exam-a2/…, the same exam
+ * screens with EXAM_PROFILE_A2). B1 lessons since 0.14.0, B1 vocabulary
+ * since 0.14.1, the three B1 mock tests since 0.14.2 (EXAM_PROFILE_B1).
  *
  * Progress: each lesson is a section "es-lesson:<unitId>" (and, since 0.10.1,
  * each vocabulary deck a section "es-deck:<deckId>", and since 0.10.2 each
@@ -47,24 +51,34 @@
 
   // ===== Configuration =====
 
-  // The levels of the course, in the order of the main page (A2 since 0.12.0).
-  const LEVELS = ["A1", "A2"];
+  // The levels of the course, in the order of the main page (A2 since 0.12.0,
+  // B1 since 0.14.0).
+  const LEVELS = ["A1", "A2", "B1"];
 
   // The parts of the course on the main page, grouped by level. `ready` parts
   // open their own page; the others show "Pripravujeme" (coming soon) until
   // their stage is built. The A1 ids stay as they were (addresses and tests).
   const PARTS = [
+    // Pronunciation first: it is the most basic thing to learn (0.13.0, as in the Slovak course).
+    { id: "pron", level: "A1", symbol: "ñ", titleKey: "spanish.pron", subtitleKey: "spanish.pronSub", ready: true },
     { id: "lessons", level: "A1", symbol: "A1", titleKey: "spanish.lessons", subtitleKey: "spanish.lessonsSub", ready: true },
     { id: "vocab", level: "A1", symbol: "abc", titleKey: "spanish.vocab", subtitleKey: "spanish.vocabSub", ready: true },
-    { id: "pron", level: "A1", symbol: "ñ", titleKey: "spanish.pron", subtitleKey: "spanish.pronSub", ready: true },
     { id: "exam", level: "A1", symbol: "✓", titleKey: "spanish.exam", subtitleKey: "spanish.examSub", ready: true },
     { id: "lessons-a2", level: "A2", symbol: "A2", titleKey: "spanish.lessonsA2", subtitleKey: "spanish.lessonsA2Sub", ready: true },
     { id: "vocab-a2", level: "A2", symbol: "abc", titleKey: "spanish.vocabA2", subtitleKey: "spanish.vocabA2Sub", ready: true },
-    { id: "exam-a2", level: "A2", symbol: "✓", titleKey: "spanish.examA2", subtitleKey: "spanish.examA2Sub", ready: true }
+    { id: "exam-a2", level: "A2", symbol: "✓", titleKey: "spanish.examA2", subtitleKey: "spanish.examA2Sub", ready: true },
+    // B1: lessons (0.14.0), vocabulary (0.14.1) and mock tests (0.14.2).
+    { id: "lessons-b1", level: "B1", symbol: "B1", titleKey: "spanish.lessonsB1", subtitleKey: "spanish.lessonsB1Sub", ready: true },
+    { id: "vocab-b1", level: "B1", symbol: "abc", titleKey: "spanish.vocabB1", subtitleKey: "spanish.vocabB1Sub", ready: true },
+    { id: "exam-b1", level: "B1", symbol: "✓", titleKey: "spanish.examB1", subtitleKey: "spanish.examB1Sub", ready: true }
   ];
 
   // Address of the lesson list of each level.
-  const LESSON_LIST_ROUTE = { A1: "module/spanish/lessons", A2: "module/spanish/lessons-a2" };
+  const LESSON_LIST_ROUTE = { A1: "module/spanish/lessons", A2: "module/spanish/lessons-a2", B1: "module/spanish/lessons-b1" };
+
+  // Title of the lesson list of each level (used by the list page and the
+  // "coming soon" page).
+  const LESSON_LIST_TITLE = { A1: "spanish.lessons", A2: "spanish.lessonsA2", B1: "spanish.lessonsB1" };
 
   // How the shared exam screens (screens-exam.js) draw the Spanish mock test:
   // Slovak texts, Spanish voice, its own addresses and its own results, kept
@@ -97,7 +111,16 @@
     base: "module/spanish/exam-a2"
   });
 
-  /** The mock tests of one level (data/spanish-exam-a1.js and -a2.js). */
+  // The B1 mock tests (0.14.2): the same again, with the B1 tests, address and
+  // level texts ("exam.title" -> "exam.title.B1", and so on).
+  const EXAM_PROFILE_B1 = Object.assign({}, EXAM_PROFILE, {
+    text: function (key, fillIns) { return t(A2_TEXT_KEYS.indexOf(key) >= 0 ? key + ".B1" : key, fillIns); },
+    tests: function () { return examTests("B1"); },
+    levels: ["B1"],
+    base: "module/spanish/exam-b1"
+  });
+
+  /** The mock tests of one level (data/spanish-exam-a1.js, -a2.js and -b1.js). */
   function examTests(level) {
     const all = (window.AppData.spanish && AppData.spanish.EXAM_TESTS) || [];
     return all.filter(function (test) { return test.level === level; });
@@ -122,7 +145,8 @@
   /**
    * The sections of one level of the course. A1: its lessons, its vocabulary
    * decks (0.10.1) and the pronunciation topics (0.10.2). A2: its lessons
-   * (0.12.0) and its vocabulary decks (0.12.1).
+   * (0.12.0) and its vocabulary decks (0.12.1). B1: its lessons (0.14.0) and
+   * its vocabulary decks (0.14.1).
    */
   function courseSections(level) {
     const lessonKeys = units(level).map(sectionKey);
@@ -189,8 +213,8 @@
     /** One row of the list of parts. */
     function partRow(part) {
       const decks = levelDecks(part.level);
-      const fillIns = part.id === "lessons" || part.id === "lessons-a2" ? { count: units(part.level).length }
-        : part.id === "vocab" || part.id === "vocab-a2" ? { count: decks.reduce(function (sum, deck) { return sum + deck.cards.length; }, 0), decks: decks.length }
+      const fillIns = part.id === "lessons" || part.id === "lessons-a2" || part.id === "lessons-b1" ? { count: units(part.level).length }
+        : part.id === "vocab" || part.id === "vocab-a2" || part.id === "vocab-b1" ? { count: decks.reduce(function (sum, deck) { return sum + deck.cards.length; }, 0), decks: decks.length }
         : part.id === "pron" ? { count: (AppData.spanish.PRONUNCIATION || []).length }
         : null;
       const subtitle = t(part.subtitleKey, fillIns);
@@ -246,7 +270,7 @@
         el("p", {}, [t("spanish.soonBody")]),
         // Meanwhile, the lessons of the same level.
         el("button", { className: "btn btn--block", onClick: function () { context.navigate(LESSON_LIST_ROUTE[part.level]); } },
-          [icon("play"), t(part.level === "A2" ? "spanish.lessonsA2" : "spanish.lessons")])
+          [icon("play"), t(LESSON_LIST_TITLE[part.level])])
       ]),
       parts.buildBottomNav("home", context)
     );
@@ -281,7 +305,7 @@
     });
 
     container.append(
-      parts.buildHeader(t(level === "A2" ? "spanish.lessonsA2" : "spanish.lessons"), "module/spanish", context),
+      parts.buildHeader(t(LESSON_LIST_TITLE[level]), "module/spanish", context),
       el("section", { className: "content", lang: "sk" }, [
         voiceNotice(),
         el("ul", { className: "card list", "data-es-lessons": level }, rows),
@@ -379,11 +403,14 @@
 
     if (page === "lessons") { lessonListPage(container, context, "A1"); return; }
     if (page === "lessons-a2") { lessonListPage(container, context, "A2"); return; }
+    if (page === "lessons-b1") { lessonListPage(container, context, "B1"); return; }
     if (page === "vocab" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1), "A1"); return; }
     if (page === "vocab-a2" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1), "A2"); return; }
+    if (page === "vocab-b1" && window.AppSpanishVocab) { AppSpanishVocab.route(container, context, subParts.slice(1), "B1"); return; }
     if (page === "pron" && window.AppSpanishPron) { AppSpanishPron.route(container, context, subParts.slice(1)); return; }
     if (page === "exam" && window.AppExamEngine) { AppExamEngine.route(container, context, subParts.slice(1), EXAM_PROFILE); return; }
     if (page === "exam-a2" && window.AppExamEngine) { AppExamEngine.route(container, context, subParts.slice(1), EXAM_PROFILE_A2); return; }
+    if (page === "exam-b1" && window.AppExamEngine) { AppExamEngine.route(container, context, subParts.slice(1), EXAM_PROFILE_B1); return; }
 
     if (page === "lesson") {
       const unit = findUnit(subParts[1]);

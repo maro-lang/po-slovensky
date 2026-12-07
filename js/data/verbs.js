@@ -608,13 +608,16 @@ window.AppData = window.AppData || {};
   ];
 
   // ===== Grammar topics =====
-  // Each topic: title, intro, a table (rows of sk + meaning), examples with
+  // Each topic: level (0.13.0: present and modals are A1, the rest A2; the
+  // home screen shows each level's topics in its "Verbs" entry), title, intro,
+  // a table (rows of sk + meaning), examples with
   // audio, a tip, and exercises. `drill` names an extra exercise generator
   // in screens-verbs.js that builds questions from the VERBS tables.
 
   const TOPICS = [
     {
       id: "present",
+      level: "A1",
       title: { sk: "Prítomný čas", es: "Presente: los 4 grupos", en: "Present tense: the 4 groups" },
       intro: {
         es: "Casi todos los verbos siguen uno de cuatro modelos. Mira la forma de «ja» y la de «oni»: con esas dos sabes el resto.",
@@ -649,6 +652,7 @@ window.AppData = window.AppData || {};
     },
     {
       id: "past",
+      level: "A2",
       title: { sk: "Minulý čas", es: "Pasado", en: "Past tense" },
       intro: {
         es: "El pasado se forma con la raíz del infinitivo + -l (masculino), -la (femenino), -li (plural), y las formas de byť: som, si, sme, ste. En la 3.ª persona no se agrega nada.",
@@ -685,6 +689,7 @@ window.AppData = window.AppData || {};
     },
     {
       id: "future",
+      level: "A2",
       title: { sk: "Budúci čas", es: "Futuro", en: "Future tense" },
       intro: {
         es: "Hay dos maneras, según el aspecto del verbo. Imperfectivo: budem + infinitivo (budem pracovať). Perfectivo: el «presente» ya significa futuro (zavolám = llamaré).",
@@ -718,6 +723,7 @@ window.AppData = window.AppData || {};
     },
     {
       id: "aspect",
+      level: "A2",
       title: { sk: "Vid", es: "Aspecto: imperfectivo y perfectivo", en: "Aspect: imperfective and perfective" },
       intro: {
         es: "Casi todos los verbos vienen de a pares. El imperfectivo habla del proceso o de la costumbre; el perfectivo, de una acción completa, con resultado. El perfectivo no tiene presente: su «presente» es futuro.",
@@ -758,6 +764,7 @@ window.AppData = window.AppData || {};
     },
     {
       id: "motion",
+      level: "A2",
       title: { sk: "Slovesá pohybu", es: "Verbos de movimiento", en: "Verbs of motion" },
       intro: {
         es: "Para moverse hay pares de verbos. Uno indica un viaje concreto, ahora, hacia un lugar (ísť). El otro, ir a menudo o ida y vuelta (chodiť).",
@@ -796,6 +803,7 @@ window.AppData = window.AppData || {};
     },
     {
       id: "modals",
+      level: "A1",
       title: { sk: "Modálne slovesá", es: "Verbos modales", en: "Modal verbs" },
       intro: {
         es: "Van seguidos de un infinitivo, como en castellano: musím pracovať (tengo que trabajar).",

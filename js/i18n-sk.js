@@ -55,7 +55,7 @@
 
     // --- Main page of the course ---
     "spanish.title": "Španielčina",
-    "spanish.intro": "Kurz španielčiny pre Slovákov, úrovne A1 a A2. Učíme neutrálnu latinskoamerickú španielčinu: tú a ustedes, bez vosotros. Ak sa v Španielsku používa iné slovo, je uvedené v zátvorke so skratkou „Šp.“.",
+    "spanish.intro": "Kurz španielčiny pre Slovákov, úrovne A1, A2 a B1. Učíme neutrálnu latinskoamerickú španielčinu: tú a ustedes, bez vosotros. Ak sa v Španielsku používa iné slovo, je uvedené v zátvorke so skratkou „Šp.“.",
     "spanish.progress": "Váš pokrok",
     "spanish.lessons": "Lekcie A1",
     "spanish.lessonsSub": "{count} lekcií s frázami, gramatikou a cvičeniami",
@@ -76,6 +76,12 @@
     "spanish.vocabA2Sub": "{count} slov v {decks} balíčkoch, s opakovaním",
     "spanish.examA2": "Skúška A2",
     "spanish.examA2Sub": "Tri cvičné testy podľa DELE A2, s časom",
+    "spanish.lessonsB1": "Lekcie B1",
+    "spanish.lessonsB1Sub": "{count} lekcií: konjunktív, podmieňovací spôsob, predminulý čas a nepriama reč",
+    "spanish.vocabB1": "Slovná zásoba B1",
+    "spanish.vocabB1Sub": "{count} slov v {decks} balíčkoch, s opakovaním",
+    "spanish.examB1": "Skúška B1",
+    "spanish.examB1Sub": "Tri cvičné testy podľa DELE B1, s časom",
     "spanish.voiceMissing": "V tomto zariadení chýba španielsky hlas, preto frázy nebudete počuť. Stiahnite si ho v nastaveniach telefónu, v časti o prevode textu na reč.",
 
     // --- Lessons ---
@@ -91,6 +97,7 @@
     // --- Vocabulary (0.10.1) ---
     "vocab.title": "Slovná zásoba A1",
     "vocab.titleA2": "Slovná zásoba A2",
+    "vocab.titleB1": "Slovná zásoba B1",
     "vocab.intro": "Uvidíte slovo po slovensky. Spomeňte si na španielske, potom si ho ukážte a ohodnoťte, ako ste ho vedeli: aplikácia vám slovo pripomenie práve vtedy, keď ho začnete zabúdať.",
     "vocab.reviewToday": "Opakovať dnes ({count})",
     "vocab.nothingToday": "Dnes nemáte čo opakovať. Otvorte balíček a naučte sa nové slová.",
@@ -130,6 +137,11 @@
     "exam.realBody.A2": "Diplom DELE A2 udeľuje Inštitút Cervantes. Skúška má štyri časti: čítanie s porozumením (60 minút, 4 úlohy, 25 otázok), počúvanie s porozumením (40 minút, 4 úlohy, 25 otázok), písanie (45 minút, 2 úlohy: odpoveď na správu, 60 – 70 slov, a krátky text, 70 – 80 slov) a ústnu časť (12 minút a 12 minút na prípravu: krátka prezentácia, opis fotografie a rozhovor so skúšajúcim). Tieto cvičné testy majú rovnaké časti, úlohy a časy. Kde sú na skutočnej skúške obrázky alebo fotografia, tu sú krátke texty alebo opis po slovensky.",
     "exam.passNote.A2": "Na DELE A2 treba získať aspoň 30 z 50 bodov v každej skupine (čítanie s písaním a počúvanie s hovorením). Aplikácia preto počíta ako úspech {percent} % v každej časti.",
     "exam.format.A2": "Formát podľa skúšky DELE A2 Inštitútu Cervantes (Especificaciones a Guía del examen DELE A2, verzia 2020).",
+    "exam.title.B1": "Skúška B1",
+    "exam.realTitle.B1": "Ako vyzerá skutočná skúška DELE B1",
+    "exam.realBody.B1": "Diplom DELE B1 udeľuje Inštitút Cervantes. Skúška má štyri časti: čítanie s porozumením (70 minút, 5 úloh, 30 otázok), počúvanie s porozumením (40 minút, 5 úloh, 30 otázok), písanie (60 minút, 2 úlohy: odpoveď na správu, 100 – 120 slov, a text s názorom na jednu z dvoch krátkych správ, 130 – 150 slov) a ústnu časť (15 minút a 15 minút na prípravu: krátka prezentácia, rozhovor o nej, opis fotografie a rozhovor v bežnej situácii). Tieto cvičné testy majú rovnaké časti, úlohy a časy. Fotografia je tu opísaná po slovensky a v ústnej časti je jedna téma a jedna fotografia (na skutočnej skúške si vyberáte z dvoch).",
+    "exam.passNote.B1": "Na DELE B1 treba získať aspoň 30 z 50 bodov v každej skupine (čítanie s písaním a počúvanie s hovorením). Aplikácia preto počíta ako úspech {percent} % v každej časti.",
+    "exam.format.B1": "Formát podľa skúšky DELE B1 Inštitútu Cervantes (Cuadro de especificaciones DELE B1, 2018).",
     "exam.format.A1": "Formát podľa skúšky DELE A1 Inštitútu Cervantes (Guía del examen DELE A1, vydanie 2019, platí od apríla 2020).",
     "exam.notStarted": "Nezačatý",
     "exam.partsDone": "Hotové časti: {done} z {total}",

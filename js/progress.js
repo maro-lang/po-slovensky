@@ -46,11 +46,14 @@
   function allSections() {
     const sections = [];
     AppData.lessons.UNITS.forEach(function (unit) { sections.push({ key: "lesson:" + unit.id, level: unit.level }); });
-    AppData.cases.ORDER.forEach(function (caseId) { sections.push({ key: "case:" + caseId, level: "A1" }); });
-    // The case topics (adjectives, pronouns, two-case prepositions, numbers, plural) count for A2.
+    // The case workshop is an A2 entry of the home screen (0.13.0; before, the
+    // six cases counted for A1): the six cases and the case topics (adjectives,
+    // pronouns, two-case prepositions, numbers, plural) count for A2.
+    AppData.cases.ORDER.forEach(function (caseId) { sections.push({ key: "case:" + caseId, level: "A2" }); });
     if (AppData.cases.TOPICS) AppData.cases.TOPICS.forEach(function (topic) { sections.push({ key: "casetopic:" + topic.id, level: "A2" }); });
     AppData.pronunciation.SECTIONS.forEach(function (section) { sections.push({ key: "pron:" + section.id, level: "A1" }); });
-    if (AppData.verbs) AppData.verbs.TOPICS.forEach(function (topic) { sections.push({ key: "verbs:" + topic.id, level: "A2" }); });
+    // Verb topics count for their own level (0.13.0: present and modals A1, the rest A2).
+    if (AppData.verbs) AppData.verbs.TOPICS.forEach(function (topic) { sections.push({ key: "verbs:" + topic.id, level: topic.level || "A2" }); });
     if (AppData.realLife) AppData.realLife.SITUATIONS.forEach(function (situation) { sections.push({ key: "real:" + situation.id, level: "B1" }); });
     AppData.vocabulary.DECKS.forEach(function (deck) {
       if (deck.level) sections.push({ key: "deck:" + deck.id, level: deck.level });

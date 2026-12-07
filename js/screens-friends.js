@@ -232,9 +232,9 @@
       today: row.dayId === todayText() ? row.todayMinutes : 0,
       week: row.weekId === thisWeek ? row.weekMinutes : 0,
       // Percent of each person's own course, so a group can mix courses:
-      // the Slovak course has three levels, the Spanish course two (A1, A2
-      // since 0.12.5; rows from older versions have no esA2 and count it as 0).
-      progress: learnsSpanish(row) ? ((row.esA1 || 0) + (row.esA2 || 0)) / 2 : (row.a1 + row.a2 + row.b1) / 3
+      // both courses have three levels (Spanish A2 since 0.12.5 and B1 since
+      // 0.14.3; rows from older versions lack those fields and count them as 0).
+      progress: learnsSpanish(row) ? ((row.esA1 || 0) + (row.esA2 || 0) + (row.esB1 || 0)) / 3 : (row.a1 + row.a2 + row.b1) / 3
     };
   }
 
@@ -260,11 +260,12 @@
       ? t("friends.examResult", { level: row.examLevel || "A2", percent: row.examPercent, parts: row.examParts, total: row.examTotal || 4 })
       : t("friends.noExam");
 
-    // Bars of the person's own course: Slovak A1 / A2 / B1, or Spanish A1 / A2.
+    // Bars of the person's own course: Slovak or Spanish A1 / A2 / B1.
     const bars = learnsSpanish(row)
       ? [
           AppProgress.bar("A1", row.esA1 || 0, (row.esA1 || 0) + " %"),
-          AppProgress.bar("A2", row.esA2 || 0, (row.esA2 || 0) + " %")
+          AppProgress.bar("A2", row.esA2 || 0, (row.esA2 || 0) + " %"),
+          AppProgress.bar("B1", row.esB1 || 0, (row.esB1 || 0) + " %")
         ]
       : [
           AppProgress.bar("A1", row.a1, row.a1 + " %"),

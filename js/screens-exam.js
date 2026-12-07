@@ -65,7 +65,9 @@
 
   const MAX_PLAYS = 2; // each recording can be heard twice, as in the real exam
   const POINTS_PER_RIGHT_ANSWER = 10;
-  const CHOICE_LETTERS = ["a", "b", "c", "d"];
+  // Letters in front of the options. Most questions have 3 or 4 options; the
+  // Spanish B1 matching tasks (0.14.2) have up to 9, so the list goes to "j".
+  const CHOICE_LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
 
   // ===== State =====
 
@@ -321,9 +323,13 @@
         ? [{ text: t("exam.true"), isRight: item.answer === true }, { text: t("exam.false"), isRight: item.answer === false }]
         : (keepOrder ? options : AppQuiz.shuffled(options));
 
-      const optionsRow = el("div", { className: "exam-options" + (isTrueFalse ? " exam-options--two" : "") });
+      // Options that are just a letter ("A", "B", … in the matching tasks) are
+      // drawn as a compact row of letter buttons, without the "a) " prefix,
+      // so a question with nine of them does not fill the whole screen.
+      const lettersOnly = !isTrueFalse && choices.length > 0 && choices.every(function (choice) { return /^[A-Z]$/.test(choice.text); });
+      const optionsRow = el("div", { className: "exam-options" + (isTrueFalse ? " exam-options--two" : "") + (lettersOnly ? " exam-options--letters" : "") });
       choices.forEach(function (choice, index) {
-        const letter = isTrueFalse ? "" : CHOICE_LETTERS[index] + ") ";
+        const letter = isTrueFalse || lettersOnly ? "" : CHOICE_LETTERS[index] + ") ";
         const button = el("button", { className: "option option--sk", type: "button" }, [letter + choice.text]);
         button.addEventListener("click", function () {
           if (handedIn) return;
@@ -662,7 +668,33 @@
   }
 
   window.AppModuleScreens = window.AppModuleScreens || {};
-  window.AppModuleScreens.exam = function (container, context, subParts) { routeWithProfile(container, context, subParts, null); };
+  /**
+   * The Slovak course's addresses. Since 0.13.0 the home screen opens one
+   * level at a time: #/module/exam/level/<A1|A2|B1>/… shows only that level's
+   * tests, titled "Mock test A1" (or "Mock tests A2" when there are several);
+   * its tests live under the same address, so their back arrows return there.
+   * #/module/exam/… (every level) still works.
+   */
+  function slovakLevelProfile(level) {
+    const tests = function () { return AppData.exams.TESTS.filter(function (test) { return test.level === level; }); };
+    return {
+      text: function (key, fillIns) {
+        if (key === "exam.title") return AppText.t(tests().length > 1 ? "exam.levelPageTitleMany" : "exam.levelPageTitle", { level: level });
+        return AppText.t(key, fillIns);
+      },
+      tests: tests,
+      levels: [level],
+      base: "module/exam/level/" + level
+    };
+  }
+
+  window.AppModuleScreens.exam = function (container, context, subParts) {
+    if (subParts[0] === "level" && AppProgress.LEVELS.indexOf(subParts[1]) >= 0) {
+      routeWithProfile(container, context, subParts.slice(2), slovakLevelProfile(subParts[1]));
+      return;
+    }
+    routeWithProfile(container, context, subParts, null);
+  };
 
   // Used by the Spanish course (screens-spanish.js) for its A1 mock test.
   window.AppExamEngine = { route: routeWithProfile };

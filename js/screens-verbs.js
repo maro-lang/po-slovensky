@@ -8,6 +8,11 @@
  *   verb/<infinitive>      -> one verb: present, past, future and imperative tables,
  *                             each form with its meaning below (0.10.0)
  *   mix                    -> 12 questions mixed from every topic
+ *   level/<A1|A2>          -> one level (0.13.0, from the home screen's entry
+ *                             "Verbs A1"…): its grammar topics, a mixed
+ *                             practice of them and the conjugator with that
+ *                             level's verbs only
+ *   mix/<A1|A2>            -> 12 questions mixed from that level's topics
  *
  * Generated exercises ("drills") are built from the conjugation tables in
  * data/verbs.js, so every practice round is a little different.
@@ -173,17 +178,32 @@
     return questions;
   }
 
-  /** A random mix from every topic, plus a few drills. */
-  function mixedQuestions() {
+  /**
+   * A random mix from every topic (or from one level's topics), plus a few
+   * drills. A1 has no past tense yet, so its drills are all present tense.
+   */
+  function mixedQuestions(onlyLevel) {
     const written = [];
     // Remember each exercise's topic and number, for its "understood" mark.
-    data().TOPICS.forEach(function (topic) {
+    topicsOf(onlyLevel).forEach(function (topic) {
       topic.exercises.forEach(function (exercise, index) { written.push({ exercise: exercise, topicId: topic.id, index: index }); });
     });
     const questions = AppQuiz.shuffled(written).slice(0, MIX_SIZE - 4).map(function (item) {
       return questionFromExercise(item.exercise, item.topicId, item.index);
     });
-    return questions.concat([presentDrill(), presentDrill(), pastDrill(), pastDrill()]);
+    const drills = onlyLevel === "A1" ? [presentDrill(), presentDrill(), presentDrill(), presentDrill()]
+      : [presentDrill(), presentDrill(), pastDrill(), pastDrill()];
+    return questions.concat(drills);
+  }
+
+  /** The grammar topics of one level, or all of them. */
+  function topicsOf(onlyLevel) {
+    return data().TOPICS.filter(function (topic) { return !onlyLevel || topic.level === onlyLevel; });
+  }
+
+  /** Where a topic's or a verb's back arrow goes: the page of its level (0.13.0). */
+  function levelRoute(level) {
+    return level ? "module/verbs/level/" + level : "module/verbs";
   }
 
   // ===== Small builders =====
@@ -215,6 +235,8 @@
 
   // Choices of the level filter.
   const VERB_LEVELS = ["all", "A1", "A2"];
+  // Levels that have their own verbs page (0.13.0): B1 adds no verbs.
+  const PAGE_LEVELS = ["A1", "A2"];
 
   // Text in the conjugator's search box. Kept outside the page so it is still
   // there when the learner opens a verb and comes back.
@@ -269,10 +291,15 @@
 
   // ===== Start page =====
 
-  function startPage(container, context) {
+  /**
+   * The start page. With a level (0.13.0) it shows only that level's topics,
+   * a mixed practice of them and the conjugator with that level's verbs, with
+   * no level chooser; without one, everything (the older address).
+   */
+  function startPage(container, context, onlyLevel) {
     const parts = AppScreens.parts;
 
-    const topicRows = data().TOPICS.map(function (topic, index) {
+    const topicRows = topicsOf(onlyLevel).map(function (topic, index) {
       const best = context.getBestResult("verbs-" + topic.id);
       const subtitle = topic.title.sk + (best ? " · " + t("common.bestScore", { correct: best.correct, total: best.total }) : "");
       return el("li", {}, [
@@ -301,11 +328,11 @@
         drawVerbList();
       }
     });
-    const levelChooser = buildVerbLevelChooser(context, function () { drawVerbList(); });
+    const levelChooser = onlyLevel ? null : buildVerbLevelChooser(context, function () { drawVerbList(); });
 
     /** Shows the verbs of the chosen level whose infinitive or meaning contains the search text. */
     function drawVerbList() {
-      const level = chosenVerbLevel(context.getData());
+      const level = onlyLevel || chosenVerbLevel(context.getData());
       const query = withoutAccents(verbSearchText.trim());
       // "objednať si" also finds "objednať": the list keeps one entry per verb.
       const queryWithoutReflexive = query.replace(/ s[ai]$/, "");
@@ -333,13 +360,14 @@
     }
     drawVerbList();
 
+    const levelVerbCount = data().VERBS.filter(function (verb) { return verb.level === onlyLevel; }).length;
     container.append(
-      parts.buildHeader(t("verbs.title"), "home", context),
+      parts.buildHeader(onlyLevel ? t("verbs.levelTitle", { level: onlyLevel }) : t("verbs.title"), "home", context),
       el("section", { className: "content" }, [
-        parts.sectionLabel(t("verbs.topics")),
-        el("ul", { className: "card list" }, topicRows),
-        el("button", { className: "btn btn--block", onClick: function () { context.navigate("module/verbs/mix"); } }, [icon("play"), t("verbs.mixPractice")]),
-        parts.sectionLabel(t("verbs.conjugator", { count: data().VERBS.length })),
+        parts.sectionLabel(onlyLevel ? t("verbs.levelTopics") : t("verbs.topics")),
+        el("ul", { className: "card list", "data-verb-topics": onlyLevel || "all" }, topicRows),
+        el("button", { className: "btn btn--block", onClick: function () { context.navigate(onlyLevel ? "module/verbs/mix/" + onlyLevel : "module/verbs/mix"); } }, [icon("play"), t("verbs.mixPractice")]),
+        parts.sectionLabel(onlyLevel ? t("verbs.levelConjugator", { count: levelVerbCount, level: onlyLevel }) : t("verbs.conjugator", { count: data().VERBS.length })),
         levelChooser,
         el("div", { className: "card field" }, [searchInput]),
         countLine,
@@ -355,7 +383,7 @@
     const parts = AppScreens.parts;
 
     container.append(
-      parts.buildHeader(topic.title[lang()], "module/verbs", context),
+      parts.buildHeader(topic.title[lang()], levelRoute(topic.level), context),
       el("section", { className: "content" }, [
         el("p", { className: "muted" }, [topic.intro[lang()]]),
         parts.sectionLabel(topic.title.sk),
@@ -461,7 +489,7 @@
     if (meaningsOf(verb, "fut")) content.push(el("p", { className: "muted small note" }, [t("verbs.meaningNote")]));
 
     container.append(
-      parts.buildHeader(fullInfinitive(verb), "module/verbs", context),
+      parts.buildHeader(fullInfinitive(verb), levelRoute(verb.level), context),
       el("section", { className: "content" }, content),
       parts.buildBottomNav("home", context)
     );
@@ -489,12 +517,16 @@
       const verb = findVerb(subParts[1]);
       if (verb) { verbPage(container, context, verb); return; }
     } else if (page === "mix") {
+      const mixLevel = PAGE_LEVELS.indexOf(subParts[1]) >= 0 ? subParts[1] : null;
       AppQuiz.start(container, context, {
         title: t("verbs.mixPractice"),
-        backRoute: "module/verbs",
-        resultKey: "verbs-mix",
-        questions: mixedQuestions()
+        backRoute: levelRoute(mixLevel),
+        resultKey: mixLevel ? "verbs-mix-" + mixLevel : "verbs-mix",
+        questions: mixedQuestions(mixLevel)
       });
+      return;
+    } else if (page === "level" && PAGE_LEVELS.indexOf(subParts[1]) >= 0) {
+      startPage(container, context, subParts[1]);
       return;
     }
     startPage(container, context);

@@ -696,6 +696,9 @@ html[data-theme="dark"] .exam-timer--over { background: #3a1414; color: #fecaca;
 .exam-question { font-weight: 600; margin: 4px 0 10px; }
 .exam-options { display: grid; gap: 8px; }
 .exam-options--two { grid-template-columns: 1fr 1fr; }
+/* Matching tasks whose options are single letters (A-I): five letters per row (0.14.2). */
+.exam-options--letters { grid-template-columns: repeat(5, 1fr); }
+.exam-options--letters .option { text-align: center; padding-left: 0; padding-right: 0; }
 .option--chosen { border-color: var(--accent); background: var(--accent-soft); }
 .exam-play { margin-bottom: 10px; }
 .exam-transcript { margin-top: 10px; font-size: 0.9rem; line-height: 1.5; }

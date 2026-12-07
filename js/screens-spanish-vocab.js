@@ -1,13 +1,14 @@
 /*
  * screens-spanish-vocab.js — Vocabulary of the Spanish course for Slovak
- * speakers (A1 since version 0.10.1, A2 since 0.12.1): flashcards with
- * spaced repetition.
+ * speakers (A1 since version 0.10.1, A2 since 0.12.1, B1 since 0.14.1):
+ * flashcards with spaced repetition.
  *
- * Levels: the same screens serve both levels. screens-spanish.js hands over
- * #/module/spanish/vocab/… with level A1 and #/module/spanish/vocab-a2/…
- * with level A2; each level shows only its own decks.
+ * Levels: the same screens serve every level. screens-spanish.js hands over
+ * #/module/spanish/vocab/… with level A1, #/module/spanish/vocab-a2/… with
+ * level A2 and #/module/spanish/vocab-b1/… with level B1; each level shows
+ * only its own decks.
  *
- * Addresses (after #/module/spanish/vocab or vocab-a2):
+ * Addresses (after #/module/spanish/vocab, vocab-a2 or vocab-b1):
  *   (nothing)              -> "review today" button and the list of decks
  *   deck/<deckId>          -> one deck: its words, tap to hear the Spanish
  *   session                -> today's review: due cards of every deck + a few new ones
@@ -48,7 +49,9 @@
   // Points per answer, the same as the Slovak review.
   const POINTS = { known: 5, hard: 2, again: 0 };
   // Address of the vocabulary of each level.
-  const LEVEL_ROUTES = { A1: "module/spanish/vocab", A2: "module/spanish/vocab-a2" };
+  const LEVEL_ROUTES = { A1: "module/spanish/vocab", A2: "module/spanish/vocab-a2", B1: "module/spanish/vocab-b1" };
+  // Title of the deck list of each level (texts in i18n-sk.js).
+  const LEVEL_TITLES = { A1: "vocab.title", A2: "vocab.titleA2", B1: "vocab.titleB1" };
 
   // The level being shown; set by route() each time a vocabulary page opens.
   let currentLevel = "A1";
@@ -158,7 +161,7 @@
     });
 
     container.append(
-      parts.buildHeader(t(currentLevel === "A2" ? "vocab.titleA2" : "vocab.title"), "module/spanish", context),
+      parts.buildHeader(t(LEVEL_TITLES[currentLevel]), "module/spanish", context),
       el("section", { className: "content", lang: "sk" }, [
         AppSpanishCourse.voiceNotice(),
         el("p", { className: "muted" }, [t("vocab.intro")]),
@@ -342,7 +345,8 @@
   // ===== Router (called by screens-spanish.js) =====
 
   function route(container, context, subParts, level) {
-    currentLevel = level === "A2" ? "A2" : "A1";
+    // Any unknown level falls back to A1, the first level of the course.
+    currentLevel = LEVEL_ROUTES[level] ? level : "A1";
     const page = subParts[0];
     if (page === "deck") {
       const deck = findDeck(subParts[1]);

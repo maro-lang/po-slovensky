@@ -15,7 +15,8 @@
  *               "both" Friends (table and chat), shared by everyone, so one
  *                      group can mix people who learn different languages.
  *
- * The order of ALL is the order on the home screen; "friends" is always last.
+ * The order of ALL is the order of the modules' own pages; since 0.13.0 the
+ * home screen of the Slovak course shows LEVEL_PLAN instead (below).
  *
  * Depends on: nothing. When a module is built, its `stage` stays as a
  * record and `ready` becomes true (stage 2: lessons, cases, pronunciation; stage 3: review; stage 4: friends;
@@ -102,7 +103,7 @@
       ready: true,
       course: "es",
       title: { es: "Španielčina", en: "Španielčina" },
-      description: { es: "Kurz španielčiny pre Slovákov · A1 – A2", en: "Kurz španielčiny pre Slovákov · A1 – A2" }
+      description: { es: "Kurz španielčiny pre Slovákov · A1 – B1", en: "Kurz španielčiny pre Slovákov · A1 – B1" }
     },
     // "Friends" stays last on purpose: the learning modules come first.
     // It belongs to both courses: the same group and chat for everyone.
@@ -117,6 +118,37 @@
       description: { es: "Progreso del grupo y chat", en: "Group progress and chat" }
     }
   ];
+
+  // ===== Home screen by level (0.13.0) =====
+  // What the home screen of the Slovak course lists under each level, in the
+  // order to learn it: every entry is its own row. Entries of a module that
+  // has levels open that module filtered to the level; modules without levels
+  // (pronunciation, case workshop, real-life Slovak) sit at the level and in
+  // the place where they are best learned. Friends comes after the levels.
+  //   kind   -> what the row opens and which counts its subtitle shows
+  //   symbol -> short text on the row's chip
+  const LEVEL_PLAN = {
+    A1: [
+      { kind: "pronunciation", symbol: "ä" },
+      { kind: "lessons", symbol: "A1" },
+      { kind: "vocab", symbol: "abc" },
+      { kind: "verbs", symbol: "ísť" },
+      { kind: "exam", symbol: "✓" }
+    ],
+    A2: [
+      { kind: "lessons", symbol: "A2" },
+      { kind: "vocab", symbol: "abc" },
+      { kind: "cases", symbol: "Pád" },
+      { kind: "verbs", symbol: "ísť" },
+      { kind: "exam", symbol: "✓" }
+    ],
+    B1: [
+      { kind: "lessons", symbol: "B1" },
+      { kind: "vocab", symbol: "abc" },
+      { kind: "real", symbol: "BA" },
+      { kind: "exam", symbol: "✓" }
+    ]
+  };
 
   /** True when the module belongs to the Spanish course for Slovak speakers. */
   function isSpanishCourse(module) {
@@ -139,6 +171,7 @@
 
   window.AppModules = {
     ALL: ALL,
+    LEVEL_PLAN: LEVEL_PLAN,
     findById: findById,
     isSpanishCourse: isSpanishCourse,
     isAvailableIn: isAvailableIn

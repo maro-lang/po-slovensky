@@ -18,7 +18,8 @@
  *   streak (days in a row), updatedAt (server time).
  *   Since 0.11.0 also course ("sk" = learns Slovak, "es" = learns Spanish)
  *   and esA1 (percent of the Spanish course, level A1); since 0.12.5 esA2
- *   (level A2 of the Spanish course). For someone in the Spanish
+ *   (level A2 of the Spanish course); since 0.14.3 esB1 (level B1 of the
+ *   Spanish course). For someone in the Spanish
  *   course, the exam fields hold their Spanish mock test. A group can mix
  *   both courses; the chat is shared by everyone.
  *
@@ -213,6 +214,7 @@
       course: learnsSpanish ? "es" : "sk",
       esA1: Math.min(spanishPercent(data, "A1"), 100),
       esA2: Math.min(spanishPercent(data, "A2"), 100),
+      esB1: Math.min(spanishPercent(data, "B1"), 100),
       nickname: data.settings.nickname.trim().slice(0, 20),
       a1: levelPercent("A1"),
       a2: levelPercent("A2"),
@@ -251,6 +253,7 @@
   // row carrying it is refused; the upload then tries again without the
   // newest group of fields, and so on, so older rules still get a row.
   const NEWER_FIELDS = [
+    ["esB1"],              // 0.14.3: Spanish course, level B1
     ["esA2"],              // 0.12.5: Spanish course, level A2
     ["course", "esA1"]     // 0.11.0: which course, Spanish course A1
   ];

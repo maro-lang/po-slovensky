@@ -19,7 +19,7 @@
 
 // ===== Configuration =====
 
-const CACHE_VERSION = "0.12.5"; // keep equal to APP_VERSION in js/main.js
+const CACHE_VERSION = "0.14.3"; // keep equal to APP_VERSION in js/main.js
 const CACHE_NAME = "po-slovensky-" + CACHE_VERSION;
 
 // Every file the app needs to work offline (paths relative to this file).
@@ -55,11 +55,14 @@ const APP_FILES = [
   "js/data/real-life.js",
   "js/data/spanish-lessons-a1.js",
   "js/data/spanish-lessons-a2.js",
+  "js/data/spanish-lessons-b1.js",
   "js/data/spanish-vocabulary-a1.js",
   "js/data/spanish-vocabulary-a2.js",
+  "js/data/spanish-vocabulary-b1.js",
   "js/data/spanish-pronunciation.js",
   "js/data/spanish-exam-a1.js",
   "js/data/spanish-exam-a2.js",
+  "js/data/spanish-exam-b1.js",
   "js/srs.js",
   "js/friends.js",
   "js/progress.js",

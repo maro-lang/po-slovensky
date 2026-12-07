@@ -3,6 +3,7 @@
  *
  * Addresses (after #/module/lessons):
  *   (nothing)              -> list of units by level
+ *   level/<A1|A2|B1>       -> the units of one level (0.13.0, from the home screen)
  *   <unitId>               -> one unit: phrases with audio, grammar, tip
  *   <unitId>/practice      -> the unit's exercises (quiz)
  *
@@ -29,7 +30,12 @@
 
   // ===== Unit list =====
 
-  function listPage(container, context) {
+  /**
+   * List of units. With a level (0.13.0, from the home screen's entry
+   * "Lessons A1"…) only that level's units, under the title "Lessons A1";
+   * without one, every level under its own label (the older address).
+   */
+  function listPage(container, context, onlyLevel) {
     const parts = AppScreens.parts;
 
     /** One row of the list: number, Slovak title, meaning and best score. */
@@ -55,13 +61,14 @@
     const levels = [];
     AppData.lessons.UNITS.forEach(function (unit) { if (levels.indexOf(unit.level) === -1) levels.push(unit.level); });
     const groups = [];
-    levels.forEach(function (level) {
+    levels.filter(function (level) { return !onlyLevel || level === onlyLevel; }).forEach(function (level) {
       const units = AppData.lessons.UNITS.filter(function (unit) { return unit.level === level; });
-      groups.push(parts.sectionLabel(t("lessons.level", { level: level })), el("ul", { className: "card list" }, units.map(unitRow)));
+      if (!onlyLevel) groups.push(parts.sectionLabel(t("lessons.level", { level: level })));
+      groups.push(el("ul", { className: "card list", "data-lesson-level": level }, units.map(unitRow)));
     });
 
     container.append(
-      parts.buildHeader(t("lessons.title"), "home", context),
+      parts.buildHeader(onlyLevel ? t("lessons.levelTitle", { level: onlyLevel }) : t("lessons.title"), "home", context),
       el("section", { className: "content" }, groups.concat([
         el("p", { className: "muted small note" }, [t("lessons.comingLevels")])
       ])),
@@ -118,7 +125,8 @@
     content.push(AppProgress.completeButton(context, "lesson:" + unit.id));
 
     container.append(
-      parts.buildHeader(unit.level + " · " + t("lessons.unit", { n: unit.number }) + " · " + unit.title.sk, "module/lessons", context),
+      // Back to the list of the unit's level, where the home screen leads.
+      parts.buildHeader(unit.level + " · " + t("lessons.unit", { n: unit.number }) + " · " + unit.title.sk, "module/lessons/level/" + unit.level, context),
       el("section", { className: "content" }, content),
       parts.buildBottomNav("home", context)
     );
@@ -181,6 +189,7 @@
   // ===== Router for this module =====
 
   function route(container, context, subParts) {
+    if (subParts[0] === "level" && AppProgress.LEVELS.indexOf(subParts[1]) >= 0) { listPage(container, context, subParts[1]); return; }
     const unit = findUnit(subParts[0]);
     if (!unit) { listPage(container, context); return; }
 
